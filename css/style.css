@@ -1568,21 +1568,6 @@ main:focus {
   border-radius: 50%;
 }
 
-.success-message {
-  position: fixed;
-  left: var(--space-md);
-  right: var(--space-md);
-  bottom: 84px;
-  z-index: 40;
-  margin: 0;
-  padding: var(--space-md) var(--space-lg);
-  font-weight: 700;
-  color: var(--color-accent-ink);
-  background-color: var(--color-accent);
-  border-radius: var(--radius-md);
-  box-shadow: 0 18px 40px -10px var(--color-accent-glow);
-}
-
 /* ===== 18. Каталог ===== */
 .catalog-layout {
   display: grid;
@@ -2294,10 +2279,6 @@ main:focus {
 
 .js .to-top {
   bottom: var(--space-md);
-}
-
-.js .success-message {
-  bottom: 84px;
 }
 
 .chat__toggle {
@@ -3133,18 +3114,6 @@ main:focus {
   }
 }
 
-/* всплывающее сообщение выезжает снизу */
-.success-message:not([hidden]) {
-  animation: toast 0.45s var(--ease);
-}
-
-@keyframes toast {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-}
-
 /* окно чата и модальное окно появляются плавно */
 .chat__panel:not([hidden]),
 .order-dialog[open] {
@@ -3812,4 +3781,153 @@ html:not(.js) .to-top,
 .product-detail .product-card__badge {
   padding: 4px 10px;
   font-size: 0.72rem;
+}
+
+/* ===== 34. Уведомления (toast) =====
+   Четыре типа: success, info, warning, error. Стопка в правом верхнем углу
+   под шапкой, полоса внизу показывает, сколько осталось до закрытия. */
+.toasts {
+  position: fixed;
+  top: calc(var(--header-height) + 12px);
+  right: var(--space-md);
+  left: var(--space-md);
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-sm);
+  pointer-events: none;
+}
+
+.toast {
+  --toast-color: var(--color-success);
+  position: relative;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 32px;
+  align-items: start;
+  gap: 12px;
+  width: 100%;
+  max-width: 380px;
+  padding: 14px 12px 16px 14px;
+  overflow: hidden;
+  color: var(--color-text);
+  background-color: var(--color-surface-2);
+  border: 1px solid var(--color-line-strong);
+  border-left: 4px solid var(--toast-color);
+  border-radius: var(--radius-md);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+  pointer-events: auto;
+  animation: toast-in 0.35s var(--ease);
+}
+
+.toast--info {
+  --toast-color: #7cb7ff;
+}
+
+.toast--warning {
+  --toast-color: var(--color-gold);
+}
+
+.toast--error {
+  --toast-color: var(--color-danger);
+}
+
+.toast.is-leaving {
+  opacity: 0;
+  transform: translateX(24px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.toast__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--color-bg);
+  background-color: var(--toast-color);
+  border-radius: 50%;
+}
+
+.toast__title {
+  margin: 0 0 2px;
+  font-weight: 800;
+  color: var(--toast-color);
+}
+
+.toast__text {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.toast__action {
+  margin-top: var(--space-sm);
+  padding: 6px 12px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--toast-color);
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.toast__action:hover {
+  color: var(--color-bg);
+  background-color: var(--toast-color);
+  border-color: var(--toast-color);
+}
+
+.toast__close {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  font-family: inherit;
+  font-size: 1.3rem;
+  line-height: 1;
+  color: var(--color-muted);
+  background: none;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.toast__close:hover {
+  color: var(--color-text);
+  background-color: var(--color-surface);
+}
+
+.toast__bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background-color: var(--toast-color);
+  transform-origin: left;
+  animation: toast-timer linear forwards;
+}
+
+.toast.is-paused .toast__bar {
+  animation-play-state: paused;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes toast-timer {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
 }

@@ -30,19 +30,108 @@ if (nav && navToggle) {
 }
 
 const dialog = document.getElementById('order-dialog');
-const message = document.getElementById('success-message');
 
-// текст сообщения берётся из data-success формы (или стандартный)
-const defaultMessage = message ? message.textContent : '';
+// ===== Уведомления =====
+// notify(текст, { type, title, action, duration }) показывает всплывающее
+// уведомление одного из четырёх типов: success, info, warning, error.
+// Уведомления складываются стопкой (до 4), закрываются сами, по кнопке ×
+// или по Esc; при наведении и фокусе таймер останавливается.
+const TOAST_TITLES = { success: 'Готово', info: 'К сведению', warning: 'Внимание', error: 'Ошибка' };
+const TOAST_ICONS = { success: '✓', info: 'i', warning: '!', error: '×' };
 
-function showMessage(text) {
-  if (!message) return;
-  message.textContent = text || defaultMessage;
-  message.hidden = false;
-  setTimeout(() => {
-    message.hidden = true;
-  }, 4000);
+const toastRegion = document.createElement('div');
+toastRegion.className = 'toasts';
+toastRegion.setAttribute('aria-live', 'polite');
+toastRegion.setAttribute('aria-label', 'Уведомления');
+document.body.append(toastRegion);
+
+function makeElement(tag, className, text) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text !== undefined) element.textContent = text;
+  return element;
 }
+
+function notify(text, options = {}) {
+  const type = options.type || 'success';
+  const toast = makeElement('div', `toast toast--${type}`);
+  // ошибки диктор зачитывает сразу, остальные — когда освободится
+  if (type === 'error') toast.setAttribute('role', 'alert');
+
+  const icon = makeElement('span', 'toast__icon', TOAST_ICONS[type]);
+  icon.setAttribute('aria-hidden', 'true');
+  const body = makeElement('div', 'toast__body');
+  body.append(makeElement('p', 'toast__title', options.title || TOAST_TITLES[type]), makeElement('p', 'toast__text', text));
+
+  const closeButton = makeElement('button', 'toast__close', '×');
+  closeButton.type = 'button';
+  closeButton.setAttribute('aria-label', 'Закрыть уведомление');
+  const bar = makeElement('span', 'toast__bar');
+  bar.setAttribute('aria-hidden', 'true');
+
+  const duration = options.duration || (type === 'error' ? 7000 : options.action ? 6000 : 4500);
+  let remaining = duration;
+  let startedAt = 0;
+  let timer = 0;
+
+  function close() {
+    clearTimeout(timer);
+    toast.classList.add('is-leaving');
+    setTimeout(() => toast.remove(), 250);
+  }
+
+  function start() {
+    startedAt = Date.now();
+    timer = setTimeout(close, remaining);
+    toast.classList.remove('is-paused');
+  }
+
+  function pause() {
+    clearTimeout(timer);
+    remaining -= Date.now() - startedAt;
+    toast.classList.add('is-paused');
+  }
+
+  // кнопка действия, например «Отменить» или «Открыть корзину»
+  if (options.action) {
+    const actionButton = makeElement('button', 'toast__action', options.action.label);
+    actionButton.type = 'button';
+    actionButton.addEventListener('click', () => {
+      options.action.onClick();
+      close();
+    });
+    body.append(actionButton);
+  }
+
+  toast.append(icon, body, closeButton, bar);
+  bar.style.animationDuration = `${duration}ms`;
+  toastRegion.append(toast);
+  while (toastRegion.children.length > 4) toastRegion.firstElementChild.remove();
+
+  closeButton.addEventListener('click', close);
+  toast.addEventListener('mouseenter', pause);
+  toast.addEventListener('mouseleave', start);
+  toast.addEventListener('focusin', pause);
+  toast.addEventListener('focusout', start);
+  toast.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') close();
+  });
+  start();
+  return toast;
+}
+
+// короткая запись для сообщений об успехе
+function showMessage(text, type = 'success') {
+  notify(text || 'Готово!', { type });
+}
+
+// потеря и восстановление соединения
+window.addEventListener('offline', () => {
+  notify('Нет подключения к интернету. Корзина и избранное сохранятся в браузере.', { type: 'warning', title: 'Офлайн' });
+});
+window.addEventListener('online', () => {
+  notify('Соединение восстановлено.', { type: 'success', title: 'Снова онлайн' });
+});
 
 if (dialog) {
   const selectedProduct = document.getElementById('selected-product');
@@ -83,6 +172,9 @@ document.querySelectorAll('.order-form').forEach((form) => {
         }
       });
       form.reportValidity();
+      if (form.classList.contains('order-form')) {
+        notify('Проверьте поля, выделенные красной рамкой.', { type: 'error', title: 'Форма не отправлена' });
+      }
       return;
     }
 
@@ -243,9 +335,25 @@ function updateCartCount(cart = loadCart()) {
 
 updateCartCount();
 
+// уведомление о добавлении: сколько осталось до бесплатной доставки
+function notifyAdded(text, cart) {
+  const sum = cart.reduce((total, item) => total + item.price * item.qty, 0);
+  const left = 5000 - sum;
+  const extra = left > 0 ? ` До бесплатной доставки: ${formatRub(left)}.` : ' Доставка курьером — бесплатно!';
+  notify(text + extra, {
+    type: 'success',
+    title: 'Добавлено в корзину',
+    action: { label: 'Открыть корзину', onClick: () => { window.location.href = 'cart.html'; } },
+  });
+}
+
 // добавить товар в корзину (данные берутся из data-атрибутов)
 function addToCart(cart, data) {
   const found = cart.find((item) => item.id === data.id);
+  if (found && found.qty >= 10) {
+    notify(`«${data.name}»: в одном заказе не больше 10 штук.`, { type: 'warning', title: 'Лимит количества' });
+    return;
+  }
   if (found) {
     found.qty = Math.min(found.qty + 1, 10);
   } else {
@@ -268,7 +376,7 @@ document.querySelectorAll('.product-card__cart, .product-detail__cart').forEach(
     const cart = loadCart();
     addToCart(cart, product);
     saveCart(cart);
-    showMessage(`«${product.name}» в корзине. Товаров: ${cartQuantity(cart)}`);
+    notifyAdded(`«${product.name}» в корзине. Товаров: ${cartQuantity(cart)}.`, cart);
   });
 });
 
@@ -280,7 +388,7 @@ document.querySelectorAll('.kit-card__cart').forEach((button) => {
       addToCart(cart, part.dataset);
     });
     saveCart(cart);
-    showMessage(`Набор «${button.dataset.kit}» в корзине. Товаров: ${cartQuantity(cart)}`);
+    notifyAdded(`Набор «${button.dataset.kit}» в корзине. Товаров: ${cartQuantity(cart)}.`, cart);
   });
 });
 
@@ -586,7 +694,7 @@ if (logout) {
     }
     renderAccount();
     document.getElementById('login-email').focus();
-    showMessage('Вы вышли из личного кабинета.');
+    notify('Вы вышли из личного кабинета. До встречи!', { type: 'info', title: 'Выход' });
   });
 }
 
@@ -804,7 +912,7 @@ function renderFavList() {
     remove.textContent = 'Убрать из избранного';
     remove.addEventListener('click', () => {
       saveFavs(loadFavs().filter((fav) => fav.id !== item.id));
-      showMessage(`«${item.name}» удалён из избранного`);
+      notify(`«${item.name}» удалён из избранного.`, { type: 'info', title: 'Избранное' });
     });
 
     li.append(img, info, remove);
@@ -833,11 +941,11 @@ document.querySelectorAll('.product-card__fav').forEach((button) => {
     const { id, name, category, price } = button.closest('[data-id]').dataset;
     if (favs.some((item) => item.id === id)) {
       saveFavs(favs.filter((item) => item.id !== id));
-      showMessage(`«${name}» удалён из избранного`);
+      notify(`«${name}» удалён из избранного.`, { type: 'info', title: 'Избранное' });
     } else {
       favs.push({ id, name, category, price: Number(price) });
       saveFavs(favs);
-      showMessage(`«${name}» добавлен в избранное`);
+      notify(`«${name}» добавлен в избранное.`, { type: 'info', title: 'Избранное' });
     }
   });
 });
@@ -853,3 +961,33 @@ if (favFilter) {
 }
 
 updateFavs();
+
+// ===== Уведомления при открытии сайта (один раз за сеанс) =====
+function oncePerSession(key) {
+  try {
+    if (sessionStorage.getItem(key)) return false;
+    sessionStorage.setItem(key, '1');
+  } catch (error) {
+    return false;
+  }
+  return true;
+}
+
+// приветствие вошедшего покупателя
+const signedIn = currentUser();
+if (signedIn && oncePerSession('pinout-welcome')) {
+  notify(`С возвращением, ${signedIn.name}!`, { type: 'info', title: 'Личный кабинет' });
+}
+
+// напоминание о незавершённой корзине (кроме страниц корзины и оформления)
+if (!document.getElementById('cart-list') && !document.getElementById('order-form')) {
+  const savedCart = loadCart();
+  if (savedCart.length > 0 && oncePerSession('pinout-cart-reminder')) {
+    const count = cartQuantity(savedCart);
+    notify(`В корзине ${count} ${plural(count, ['товар', 'товара', 'товаров'])}. Не забудьте оформить заказ.`, {
+      type: 'info',
+      title: 'Корзина ждёт',
+      action: { label: 'Оформить', onClick: () => { window.location.href = 'cart.html'; } },
+    });
+  }
+}
