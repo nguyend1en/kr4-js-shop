@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Личный кабинет — PINOUT</title>
+  <meta name="description" content="Вход и регистрация в личном кабинете PINOUT: история заказов, бонусы и данные покупателя.">
+  <meta name="theme-color" content="#07090d">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Manrope:wght@400;500;600;700;800&amp;family=Unbounded:wght@600;700&amp;display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <!-- SVG-спрайт: иконки описаны один раз, ниже они подключаются через <use href="#..."> -->
+  <svg class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="logo-mark" viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="16" fill="#10161e" stroke="#33445a" stroke-width="2"/><g fill="#ffb547"><rect x="10" y="20" width="8" height="4" rx="1"/><rect x="10" y="30" width="8" height="4" rx="1"/><rect x="10" y="40" width="8" height="4" rx="1"/><rect x="46" y="20" width="8" height="4" rx="1"/><rect x="46" y="30" width="8" height="4" rx="1"/><rect x="46" y="40" width="8" height="4" rx="1"/></g><rect x="18" y="14" width="28" height="36" rx="5" fill="#3cf2c8"/><circle cx="25" cy="21" r="2.6" fill="#03140f"/><path d="M27 42V28h6a4.5 4.5 0 0 1 0 9h-6" fill="none" stroke="#03140f" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
+    <symbol id="icon-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></symbol>
+    <symbol id="icon-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+    <symbol id="icon-bolt" viewBox="0 0 24 24"><path d="M13 3L5 13h6l-1 8 8-10h-6z"/></symbol>
+    <symbol id="icon-support" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></symbol>
+    <symbol id="icon-return" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/></symbol>
+    <symbol id="icon-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+    <symbol id="icon-phone" viewBox="0 0 24 24"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="icon-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+    <symbol id="icon-telegram" viewBox="0 0 24 24"><path d="M21 4L3 11l6 2.5M21 4l-3 16-9-6.5M21 4L9 13.5V19l3-3.5"/></symbol>
+    <symbol id="icon-vk" viewBox="0 0 24 24"><path d="M3 7c.5 6 4 10 9.5 10h.5v-3.5c2 .2 3.4 1.6 4 3.5H20c-.8-2.6-2.7-4.3-4-5 1.3-.8 3-2.6 3.5-5h-2.8c-.6 2-2.2 3.8-3.7 4V7h-3v7c-1.8-.4-3.6-2.6-3.7-7z"/></symbol>
+    <symbol id="icon-youtube" viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.2v5.6l4.8-2.8z"/></symbol>
+    <symbol id="icon-github" viewBox="0 0 24 24"><path d="M9 19c-4 1.3-4-2-6-2.5m12 4.5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.2 0C6.6 2.8 5.6 3.1 5.6 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></symbol>
+    <symbol id="icon-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2-7z"/></symbol>
+    <symbol id="icon-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+  </svg>
+  <a class="skip-link" href="#main">Перейти к основному содержимому</a>
+  <div class="scroll-progress" aria-hidden="true"><span class="scroll-progress__bar"></span></div>
+  <div class="topbar">
+    <div class="topbar__inner">
+      <p class="topbar__text">Отправка в день заказа до 16:00 · бесплатно от 5 000 ₽</p>
+      <a class="topbar__phone" href="tel:+79251080380">+7 (925) 108&#8209;03&#8209;80</a>
+    </div>
+  </div>
+  <header class="site-header" id="top">
+    <div class="site-header__inner">
+      <a class="site-header__logo" href="index.html" aria-label="PINOUT — на главную"><svg class="logo-mark" viewBox="0 0 64 64" width="36" height="36" aria-hidden="true" focusable="false"><use href="#logo-mark"></use></svg><span class="site-header__name">PIN<span class="site-header__name-accent">OUT</span></span></a>
+      <div class="header-actions">
+        <a class="header-actions__link" href="cart.html"><svg class="header-actions__icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-bag"></use></svg><span class="header-actions__text">Корзина</span><span class="header-actions__count"><span class="visually-hidden">, товаров: </span><span class="header-actions__count-value">0</span></span></a>
+        <a class="header-actions__link header-actions__link--active" aria-current="page" href="account.html"><svg class="header-actions__icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-user"></use></svg><span class="header-actions__text">Войти</span></a>
+      </div>
+      <nav class="site-nav" aria-label="Основная навигация">
+        <button class="site-nav__toggle" type="button" aria-expanded="false" aria-controls="site-nav-list">
+          <span class="site-nav__toggle-icon" aria-hidden="true"></span>
+          <span class="site-nav__toggle-text">Меню</span>
+        </button>
+        <ul class="site-nav__list" id="site-nav-list">
+          <li class="site-nav__item"><a class="site-nav__link" href="index.html">Главная</a></li>
+          <li class="site-nav__item"><a class="site-nav__link" href="catalog.html">Каталог</a></li>
+          <li class="site-nav__item"><a class="site-nav__link" href="index.html#kits">Наборы</a></li>
+          <li class="site-nav__item"><a class="site-nav__link" href="contacts.html">Контакты</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+      <ol class="breadcrumbs__list">
+        <li class="breadcrumbs__item"><a class="breadcrumbs__link" href="index.html">Главная</a></li>
+        <li class="breadcrumbs__item"><span class="breadcrumbs__current" aria-current="page">Личный кабинет</span></li>
+      </ol>
+    </nav>
+    <h1 class="page-title">Личный кабинет</h1>
+
+    <div class="account-layout" id="account-auth">
+      <section class="account-card" aria-labelledby="login-title">
+        <h2 class="account-card__title" id="login-title">Вход</h2>
+        <p class="account-card__text">Войдите, чтобы видеть историю заказов, бонусы и быстрее оформлять покупки.</p>
+        <form class="order-form" id="login-form" action="#" method="post" data-success="Вы вошли в личный кабинет." data-account="login">
+          <div class="order-form__field order-form__field--wide">
+            <label class="order-form__label" for="login-email">E-mail</label>
+            <input class="order-form__input" id="login-email" name="email" type="email" placeholder="example@mail.ru" autocomplete="email" required>
+          </div>
+          <div class="order-form__field order-form__field--wide">
+            <label class="order-form__label" for="login-password">Пароль</label>
+            <input class="order-form__input" id="login-password" name="password" type="password" minlength="6" autocomplete="current-password" required>
+          </div>
+          <div class="order-form__field order-form__field--checkbox">
+            <input class="order-form__checkbox" id="login-remember" name="remember" type="checkbox">
+            <label class="order-form__label" for="login-remember">Запомнить меня</label>
+          </div>
+          <div class="order-form__actions">
+            <button class="button button--primary" type="submit">Войти</button>
+            <a class="account-card__link" href="contacts.html#faq">Забыли пароль?</a>
+          </div>
+          <p class="account-card__error" id="login-error" role="alert" hidden>Неверный e-mail или пароль. Попробуйте ещё раз.</p>
+        </form>
+      </section>
+
+      <section class="account-card account-card--accent" aria-labelledby="register-title">
+        <h2 class="account-card__title" id="register-title">Регистрация</h2>
+        <p class="account-card__text">Новый покупатель? Создайте аккаунт за минуту. Поля со звёздочкой <span class="order-form__required" aria-hidden="true">*</span> обязательны.</p>
+        <form class="order-form" id="register-form" action="#" method="post" data-success="Аккаунт создан, вы вошли в личный кабинет." data-account="register">
+          <div class="order-form__field">
+            <label class="order-form__label" for="reg-name">Имя <span class="order-form__required" aria-hidden="true">*</span></label>
+            <input class="order-form__input" id="reg-name" name="name" type="text" minlength="2" autocomplete="given-name" required>
+          </div>
+          <div class="order-form__field">
+            <label class="order-form__label" for="reg-phone">Телефон <span class="order-form__required" aria-hidden="true">*</span></label>
+            <input class="order-form__input" id="reg-phone" name="phone" type="tel" inputmode="tel" placeholder="+7 (925) 108-03-80" pattern="^\+7 \(\d{3}\) \d{3}-\d{2}-\d{2}$" autocomplete="tel" aria-describedby="reg-phone-hint" required>
+            <small class="order-form__hint" id="reg-phone-hint">Формат: +7 (925) 108-03-80</small>
+          </div>
+          <div class="order-form__field order-form__field--wide">
+            <label class="order-form__label" for="reg-email">E-mail <span class="order-form__required" aria-hidden="true">*</span></label>
+            <input class="order-form__input" id="reg-email" name="email" type="email" placeholder="example@mail.ru" autocomplete="email" required>
+          </div>
+          <div class="order-form__field order-form__field--wide">
+            <label class="order-form__label" for="reg-password">Пароль <span class="order-form__required" aria-hidden="true">*</span></label>
+            <input class="order-form__input" id="reg-password" name="password" type="password" minlength="8" autocomplete="new-password" aria-describedby="reg-password-hint" required>
+            <small class="order-form__hint" id="reg-password-hint">Не меньше 8 символов</small>
+          </div>
+          <div class="order-form__field order-form__field--checkbox">
+            <input class="order-form__checkbox" id="reg-agreement" name="agreement" type="checkbox" required>
+            <label class="order-form__label" for="reg-agreement">Я согласен на обработку персональных данных <span class="order-form__required" aria-hidden="true">*</span></label>
+          </div>
+          <div class="order-form__actions">
+            <button class="button button--primary" type="submit">Зарегистрироваться</button>
+          </div>
+          <p class="account-card__error" id="register-error" role="alert" hidden>Пользователь с таким e-mail уже зарегистрирован. Войдите в аккаунт.</p>
+        </form>
+      </section>
+    </div>
+
+    <!-- профиль показывается после входа (js/main.js) -->
+    <section class="profile" id="account-profile" aria-labelledby="profile-title" hidden>
+      <div class="profile__head">
+        <span class="profile__avatar" id="profile-avatar" aria-hidden="true"></span>
+        <div class="profile__who">
+          <h2 class="profile__title" id="profile-title" tabindex="-1">Здравствуйте, <span id="profile-name"></span>!</h2>
+          <p class="profile__meta"><span id="profile-email"></span> · <span id="profile-phone"></span></p>
+        </div>
+        <button class="button button--secondary profile__logout" id="logout" type="button">Выйти</button>
+      </div>
+
+      <dl class="profile__stats">
+        <div class="profile__stat"><dt>Заказов</dt><dd id="stat-orders">0</dd></div>
+        <div class="profile__stat"><dt>Сумма покупок</dt><dd id="stat-spent">0 ₽</dd></div>
+        <div class="profile__stat"><dt>Бонусы (5%)</dt><dd id="stat-bonus">0</dd></div>
+      </dl>
+
+      <h3 class="profile__subtitle">История заказов</h3>
+      <p class="table-hint" aria-hidden="true">Таблицу можно прокрутить вправо &rarr;</p>
+      <div class="table-wrap" role="region" aria-labelledby="orders-caption" tabindex="0">
+        <table class="data-table orders-table">
+          <caption class="data-table__caption" id="orders-caption">Ваши заказы — новые сверху</caption>
+          <thead>
+            <tr class="data-table__row">
+              <th class="data-table__head-cell" scope="col">№</th>
+              <th class="data-table__head-cell" scope="col">Дата</th>
+              <th class="data-table__head-cell" scope="col">Товары</th>
+              <th class="data-table__head-cell" scope="col">Сумма</th>
+              <th class="data-table__head-cell" scope="col">Статус</th>
+            </tr>
+          </thead>
+          <tbody id="orders-body"></tbody>
+        </table>
+      </div>
+      <p class="profile__empty" id="orders-empty" hidden>Заказов пока нет. <a href="catalog.html">Перейти в каталог</a></p>
+    </section>
+
+    <section class="section favorites" id="favorites" aria-labelledby="favorites-title">
+      <div class="section__head">
+        <div>
+          <p class="section__eyebrow">// избранное</p>
+          <h2 class="section__title" id="favorites-title">Избранные товары</h2>
+        </div>
+        <a class="section__more" href="catalog.html">Перейти в каталог</a>
+      </div>
+      <ul class="favorites__list" id="favorites-list"></ul>
+      <p class="favorites__empty" id="favorites-empty">Здесь появятся товары, отмеченные сердечком в каталоге.</p>
+    </section>
+
+    <section class="section" aria-labelledby="perks-title">
+      <h2 class="section__title" id="perks-title">Что есть в личном кабинете</h2>
+      <ul class="advantages">
+        <li class="advantages__item" data-reveal>
+          <span class="advantages__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-shield"></use></svg></span>
+          <h3 class="advantages__title">История заказов</h3>
+          <p class="advantages__text">Все заказы, статусы отправки и трек-номера в одном месте.</p>
+        </li>
+        <li class="advantages__item" data-reveal>
+          <span class="advantages__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-bolt"></use></svg></span>
+          <h3 class="advantages__title">Адреса доставки</h3>
+          <p class="advantages__text">Сохраните адрес, чтобы не вводить его каждый раз.</p>
+        </li>
+        <li class="advantages__item" data-reveal>
+          <span class="advantages__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-support"></use></svg></span>
+          <h3 class="advantages__title">Бонусы</h3>
+          <p class="advantages__text">5% от суммы заказа возвращаются бонусами.</p>
+        </li>
+        <li class="advantages__item" data-reveal>
+          <span class="advantages__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-return"></use></svg></span>
+          <h3 class="advantages__title">Быстрый возврат</h3>
+          <p class="advantages__text">Заявку на возврат или замену платы — в два клика.</p>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-cta">
+      <div>
+        <p class="footer-cta__label">// рассылка</p>
+        <h2 class="footer-cta__title">Новые платы и проекты — раз в две недели</h2>
+        <p class="footer-cta__text">Схемы подключения, поступления и скидки на наборы. Без спама, отписка в один клик.</p>
+      </div>
+      <form class="order-form subscribe" id="subscribe-form" action="#" method="post" data-success="Готово! Первое письмо придёт с ближайшей рассылкой.">
+        <label class="visually-hidden" for="subscribe-email">E-mail для рассылки</label>
+        <input class="order-form__input" id="subscribe-email" name="email" type="email" placeholder="you@mail.ru" autocomplete="email" required>
+        <button class="button button--primary" type="submit">Подписаться</button>
+        <p class="subscribe__note">Нажимая «Подписаться», вы соглашаетесь получать письма PINOUT.</p>
+      </form>
+    </div>
+    <div class="site-footer__inner">
+      <div class="site-footer__brand">
+        <a class="site-footer__logo" href="index.html" aria-label="PINOUT — на главную"><svg class="logo-mark" viewBox="0 0 64 64" width="36" height="36" aria-hidden="true" focusable="false"><use href="#logo-mark"></use></svg><span class="site-header__name">PIN<span class="site-header__name-accent">OUT</span></span></a>
+        <p class="site-footer__about">Электронные компоненты для мейкеров, студентов и инженеров. Платы, датчики и наборы, с которыми проект заработает с первого раза.</p>
+        <p class="site-footer__status">Склад онлайн · отправка сегодня</p>
+      </div>
+      <nav class="site-footer__col" aria-labelledby="footer-catalog-title">
+        <h2 class="site-footer__title" id="footer-catalog-title">Каталог</h2>
+        <ul class="site-footer__list">
+          <li><a class="site-footer__link" href="catalog.html">Микроконтроллеры</a></li>
+          <li><a class="site-footer__link" href="catalog.html">Raspberry Pi</a></li>
+          <li><a class="site-footer__link" href="catalog.html">Датчики и дисплеи</a></li>
+          <li><a class="site-footer__link" href="index.html#kits">Готовые наборы</a></li>
+        </ul>
+      </nav>
+      <nav class="site-footer__col" aria-labelledby="footer-help-title">
+        <h2 class="site-footer__title" id="footer-help-title">Покупателям</h2>
+        <ul class="site-footer__list">
+          <li><a class="site-footer__link" href="contacts.html#faq">Доставка и оплата</a></li>
+          <li><a class="site-footer__link" href="contacts.html#faq">Гарантия и возврат</a></li>
+          <li><a class="site-footer__link" href="contacts.html#feedback-title">Написать в техподдержку</a></li>
+          <li><a class="site-footer__link" href="index.html#order-steps-title">Как оформить заказ</a></li>
+        </ul>
+      </nav>
+      <nav class="site-footer__col" aria-labelledby="footer-account-title">
+        <h2 class="site-footer__title" id="footer-account-title">Аккаунт</h2>
+        <ul class="site-footer__list">
+          <li><a class="site-footer__link" href="account.html">Личный кабинет</a></li>
+          <li><a class="site-footer__link" href="cart.html">Корзина</a></li>
+          <li><a class="site-footer__link" href="account.html#favorites">Избранные товары</a></li>
+          <li><a class="site-footer__link" href="account.html#account-profile">История заказов</a></li>
+        </ul>
+      </nav>
+      <div class="site-footer__col">
+        <h2 class="site-footer__title">Контакты</h2>
+        <address class="site-footer__address">
+          <p class="site-footer__contact"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-pin"></use></svg><span>Москва, ул. Мясницкая, 24</span></p>
+          <p class="site-footer__contact"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-phone"></use></svg><a href="tel:+79251080380">+7 (925) 108&#8209;03&#8209;80</a></p>
+          <p class="site-footer__contact"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-clock"></use></svg><span>Ежедневно 10:00–20:00</span></p>
+          <p class="site-footer__contact"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-mail"></use></svg><a href="mailto:hello@pinout.ru">hello@pinout.ru</a></p>
+        </address>
+        <ul class="socials site-footer__socials">
+          <li><a class="socials__link" href="https://t.me/" target="_blank" rel="noopener" aria-label="Telegram (в новой вкладке)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-telegram"></use></svg></a></li>
+          <li><a class="socials__link" href="https://vk.com/" target="_blank" rel="noopener" aria-label="ВКонтакте (в новой вкладке)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-vk"></use></svg></a></li>
+          <li><a class="socials__link" href="https://www.youtube.com/" target="_blank" rel="noopener" aria-label="YouTube (в новой вкладке)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-youtube"></use></svg></a></li>
+          <li><a class="socials__link" href="https://github.com/nguyend1en/kr3-responsive-shop" target="_blank" rel="noopener" aria-label="GitHub (в новой вкладке)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-github"></use></svg></a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="site-footer__bottom">
+      <p class="site-footer__copy">&copy; 2026 PINOUT. Все права защищены.</p>
+      <p class="site-footer__made">Собрано на <span>3,3&nbsp;В</span> и паяльнике</p>
+    </div>
+    <p class="site-footer__giant" aria-hidden="true">PINOUT</p>
+  </footer>
+  <a class="to-top" href="#top" aria-label="Наверх">
+    <svg class="to-top__chip" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+      <g class="to-top__pin to-top__pin--left"><rect x="4" y="16" width="10" height="4" rx="1"/><rect x="4" y="26" width="10" height="4" rx="1"/><rect x="4" y="36" width="10" height="4" rx="1"/><rect x="4" y="46" width="10" height="4" rx="1"/></g>
+      <g class="to-top__pin to-top__pin--right"><rect x="50" y="16" width="10" height="4" rx="1"/><rect x="50" y="26" width="10" height="4" rx="1"/><rect x="50" y="36" width="10" height="4" rx="1"/><rect x="50" y="46" width="10" height="4" rx="1"/></g>
+      <rect class="to-top__body" x="13" y="8" width="38" height="48" rx="5"/>
+      <rect class="to-top__fill" x="14.5" y="9.5" width="35" height="45" rx="4"/>
+      <path class="to-top__notch" d="M27 8.8a5 5 0 0 0 10 0z"/>
+      <path class="to-top__arrow" d="M32 44V22M24 30l8-8 8 8"/>
+    </svg>
+  </a>
+
+  <p class="success-message" id="success-message" role="status" hidden>Заказ принят! Мы свяжемся с вами в течение часа.</p>
+  <div class="chat" id="chat">
+    <section class="chat__panel" id="chat-panel" aria-labelledby="chat-title" hidden>
+      <div class="chat__header">
+        <div>
+          <h2 class="chat__title" id="chat-title">Чат с магазином</h2>
+          <p class="chat__status"><span class="chat__dot" aria-hidden="true"></span>Техподдержка на связи 10:00–20:00</p>
+        </div>
+        <button class="chat__close" type="button" aria-label="Свернуть чат">&times;</button>
+      </div>
+      <ol class="chat__messages" aria-live="polite">
+        <li class="chat__message chat__message--shop">
+          <p class="chat__author">Техподдержка PINOUT</p>
+          <p class="chat__text">Здравствуйте! Расскажите о проекте или спросите про распиновку, драйвер, доставку — специалист техподдержки ответит здесь.</p>
+        </li>
+      </ol>
+      <form class="chat__form" id="chat-form" action="#" method="post">
+        <label class="visually-hidden" for="chat-input">Ваше сообщение</label>
+        <textarea class="chat__input" id="chat-input" name="message" rows="2" placeholder="Напишите сообщение…" required></textarea>
+        <button class="chat__send" type="submit" aria-label="Отправить сообщение"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-send"></use></svg></button>
+      </form>
+    </section>
+    <button class="chat__toggle" type="button" aria-expanded="false" aria-controls="chat-panel"><svg class="chat__icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-chat"></use></svg><span class="chat__toggle-text">Чат</span></button>
+  </div>
+
+</body>
+</html>

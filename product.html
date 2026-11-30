@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ESP32-DevKitC V4 — PINOUT</title>
+  <meta name="description" content="ESP32-DevKitC V4: характеристики, сравнение с Raspberry Pi Pico W и Arduino UNO R4 WiFi, отзывы мейкеров.">
+  <meta name="theme-color" content="#07090d">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Manrope:wght@400;500;600;700;800&amp;family=Unbounded:wght@600;700&amp;display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <!-- SVG-спрайт: иконки описаны один раз, ниже они подключаются через <use href="#..."> -->
+  <svg class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="logo-mark" viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="16" fill="#10161e" stroke="#33445a" stroke-width="2"/><g fill="#ffb547"><rect x="10" y="20" width="8" height="4" rx="1"/><rect x="10" y="30" width="8" height="4" rx="1"/><rect x="10" y="40" width="8" height="4" rx="1"/><rect x="46" y="20" width="8" height="4" rx="1"/><rect x="46" y="30" width="8" height="4" rx="1"/><rect x="46" y="40" width="8" height="4" rx="1"/></g><rect x="18" y="14" width="28" height="36" rx="5" fill="#3cf2c8"/><circle cx="25" cy="21" r="2.6" fill="#03140f"/><path d="M27 42V28h6a4.5 4.5 0 0 1 0 9h-6" fill="none" stroke="#03140f" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
+    <symbol id="icon-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></symbol>
+    <symbol id="icon-heart" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.6 3.9 4.5 7.3 4.5c2 0 3.6 1.1 4.7 2.7 1.1-1.6 2.7-2.7 4.7-2.7 3.4 0 5.7 3.1 4.5 6.6-1.7 4.8-9.2 9.4-9.2 9.4z"/></symbol>
+    <symbol id="icon-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+    <symbol id="icon-phone" viewBox="0 0 24 24"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="icon-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+    <symbol id="icon-telegram" viewBox="0 0 24 24"><path d="M21 4L3 11l6 2.5M21 4l-3 16-9-6.5M21 4L9 13.5V19l3-3.5"/></symbol>
+    <symbol id="icon-vk" viewBox="0 0 24 24"><path d="M3 7c.5 6 4 10 9.5 10h.5v-3.5c2 .2 3.4 1.6 4 3.5H20c-.8-2.6-2.7-4.3-4-5 1.3-.8 3-2.6 3.5-5h-2.8c-.6 2-2.2 3.8-3.7 4V7h-3v7c-1.8-.4-3.6-2.6-3.7-7z"/></symbol>
+    <symbol id="icon-youtube" viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.2v5.6l4.8-2.8z"/></symbol>
+    <symbol id="icon-github" viewBox="0 0 24 24"><path d="M9 19c-4 1.3-4-2-6-2.5m12 4.5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.2 0C6.6 2.8 5.6 3.1 5.6 3.1a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></symbol>
+    <symbol id="icon-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2-7z"/></symbol>
+    <symbol id="icon-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+  </svg>
+  <a class="skip-link" href="#main">Перейти к основному содержимому</a>
+  <div class="scroll-progress" aria-hidden="true"><span class="scroll-progress__bar"></span></div>
+  <div class="topbar">
+    <div class="topbar__inner">
+      <p class="topbar__text">Отправка в день заказа до 16:00 · бесплатно от 5 000 ₽</p>
+      <a class="topbar__phone" href="tel:+79251080380">+7 (925) 108&#8209;03&#8209;80</a>
+    </div>
+  </div>
+  <header class="site-header" id="top">
+    <div class="site-header__inner">
+      <a class="site-header__logo" href="index.html" aria-label="PINOUT — на главную"><svg class="logo-mark" viewBox="0 0 64 64" width="36" height="36" aria-hidden="true" focusable="false"><use href="#logo-mark"></use></svg><span class="site-header__name">PIN<span class="site-header__name-accent">OUT</span></span></a>
+      <div class="header-actions">
+        <a class="header-actions__link" href="cart.html"><svg class="header-actions__icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-bag"></use></svg><span class="header-actions__text">Корзина</span><span class="header-actions__count"><span class="visually-hidden">, товаров: </span><span class="header-actions__count-value">0</span></span></a>
+        <a class="header-actions__link" href="account.html"><svg class="header-actions__icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-user"></use></svg><span class="header-actions__text">Войти</span></a>
+      </div>
+      <nav class="site-nav" aria-label="Основная навигация">
+        <button class="site-nav__toggle" type="button" aria-expanded="false" aria-controls="site-nav-list">
+          <span class="site-nav__toggle-icon" aria-hidden="true"></span>
+          <span class="site-nav__toggle-text">Меню</span>
+        </button>
+        <ul class="site-nav__list" id="site-nav-list">
+          <li class="site-nav__item"><a class="site-nav__link" href="index.html">Главная</a></li>
+          <li class="site-nav__item"><a class="site-nav__link" href="catalog.html">Каталог</a></li>
+          <li class="site-nav__item"><a class="site-nav__link" href="index.html#kits">Наборы</a></li>
+          <li class="site-nav__item"><a class="site-nav__link" href="contacts.html">Контакты</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+      <ol class="breadcrumbs__list">
+        <li class="breadcrumbs__item"><a class="breadcrumbs__link" href="index.html">Главная</a></li>
+        <li class="breadcrumbs__item"><a class="breadcrumbs__link" href="catalog.html">Каталог</a></li>
+        <li class="breadcrumbs__item"><span class="breadcrumbs__current" aria-current="page">ESP32-DevKitC V4</span></li>
+      </ol>
+    </nav>
+
+    <!-- ===== Товар: ESP32-DevKitC V4 ===== -->
+    <article
+      class="product-detail"
+      data-id="esp32"
+      data-name="ESP32-DevKitC V4"
+      data-category="Микроконтроллеры"
+      data-price="890">
+      <div class="product-detail__media">
+        <span class="product-card__badge product-card__badge--hit">Хит</span>
+        <picture>
+          <source
+            type="image/webp"
+            srcset="images/products/esp32-480.webp 480w, images/products/esp32-960.webp 960w"
+            sizes="(min-width: 1024px) 640px, (min-width: 768px) 50vw, 100vw">
+          <img
+            alt="ESP32-DevKitC V4"
+            class="product-detail__image"
+            src="images/products/esp32-960.jpg"
+            srcset="images/products/esp32-480.jpg 480w, images/products/esp32-960.jpg 960w"
+            sizes="(min-width: 1024px) 640px, (min-width: 768px) 50vw, 100vw"
+            width="960"
+            height="640"
+            fetchpriority="high">
+        </picture>
+      </div>
+      <div class="product-detail__info">
+        <p class="product-detail__category">Микроконтроллеры · Espressif</p>
+        <h1 class="product-detail__title">ESP32-DevKitC V4</h1>
+        <p class="product-detail__description">Официальная отладочная плата Espressif на модуле ESP32-WROOM-32E. Самый популярный выбор для проектов с Wi‑Fi: метеостанции, реле умного дома, LED-контроллеры.</p>
+        <ul class="product-card__specs" aria-label="Кратко о товаре">
+          <li class="product-card__spec">Wi‑Fi</li>
+          <li class="product-card__spec">BLE 4.2</li>
+          <li class="product-card__spec">2×240 МГц</li>
+          <li class="product-card__spec">4 МБ Flash</li>
+        </ul>
+        <ul class="product-detail__features">
+          <li class="product-detail__feature">Wi‑Fi и Bluetooth на одной плате — для умного дома и IoT</li>
+          <li class="product-detail__feature">Прошивается из Arduino IDE, ESP-IDF или MicroPython</li>
+          <li class="product-detail__feature">Выводы с шагом 2,54 мм — встаёт в макетную плату</li>
+        </ul>
+        <p class="product-detail__price">890 ₽</p>
+        <p class="product-detail__status product-detail__status--available">В наличии: 146 шт.</p>
+        <div class="product-detail__actions">
+          <button class="button button--primary product-detail__cart" type="button">В корзину</button>
+          <button class="button button--secondary product-detail__button" type="button" data-product="ESP32-DevKitC V4">Купить в один клик</button>
+        </div>
+      </div>
+    </article>
+
+    <section class="section" aria-labelledby="specs-title">
+      <h2 class="section__title" id="specs-title" data-reveal>Характеристики</h2>
+      <div class="table-wrap" role="region" aria-labelledby="specs-caption" tabindex="0">
+        <table class="data-table">
+          <caption class="data-table__caption" id="specs-caption">Технические характеристики ESP32-DevKitC V4</caption>
+          <thead>
+            <tr class="data-table__row">
+              <th class="data-table__head-cell" scope="col">Параметр</th>
+              <th class="data-table__head-cell" scope="col">Значение</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="data-table__row">
+              <th class="data-table__row-head" scope="row">Модуль</th>
+              <td class="data-table__cell">ESP32-WROOM-32E</td>
+            </tr>
+            <tr class="data-table__row">
+              <th class="data-table__row-head" scope="row">Процессор</th>
+              <td class="data-table__cell">Xtensa LX6, 2 ядра до 240 МГц</td>
+            </tr>
+            <tr class="data-table__row">
+              <th class="data-table__row-head" scope="row">Память</th>
+              <td class="data-table__cell">520 КБ SRAM, 4 МБ Flash</td>
+            </tr>
+            <tr class="data-table__row">
+              <th class="data-table__row-head" scope="row">Беспроводная связь</th>
+              <td class="data-table__cell">Wi‑Fi 802.11 b/g/n, Bluetooth 4.2 + BLE</td>
+            </tr>
+            <tr class="data-table__row">
+              <th class="data-table__row-head" scope="row">Выводы</th>
+              <td class="data-table__cell">38 контактов, до 34 GPIO</td>
+            </tr>
+            <tr class="data-table__row">
+              <th class="data-table__row-head" scope="row">Интерфейсы</th>
+              <td class="data-table__cell">UART, SPI, I²C, I²S, PWM, АЦП 12 бит</td>
+            </tr>
+            <tr class="data-table__row">
+              <th class="data-table__row-head" scope="row">Питание</th>
+              <td class="data-table__cell">5 В по micro-USB, логика 3,3 В</td>
+            </tr>
+            <tr class="data-table__row">
+              <th class="data-table__row-head" scope="row">USB-UART</th>
+              <td class="data-table__cell">CP2102 (драйвер для Windows — на странице «Контакты»)</td>
+            </tr>
+            <tr class="data-table__row">
+              <th class="data-table__row-head" scope="row">Гарантия</th>
+              <td class="data-table__cell">12 месяцев</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="compare-title">
+      <h2 class="section__title" id="compare-title" data-reveal>Сравнение с другими платами</h2>
+      <div class="table-wrap" role="region" aria-labelledby="compare-caption" tabindex="0">
+        <table class="data-table data-table--compare data-table--cards" role="table">
+          <caption class="data-table__caption" id="compare-caption">Сравнение плат с Wi‑Fi</caption>
+          <thead role="rowgroup">
+            <tr class="data-table__row" role="row">
+              <th class="data-table__head-cell" scope="col" role="columnheader">Параметр</th>
+              <th class="data-table__head-cell" scope="col" role="columnheader">ESP32-DevKitC</th>
+              <th class="data-table__head-cell" scope="col" role="columnheader">Pico W</th>
+              <th class="data-table__head-cell" scope="col" role="columnheader">UNO R4 WiFi</th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup">
+            <tr class="data-table__row" role="row">
+              <th class="data-table__row-head" scope="row" role="rowheader">Цена</th>
+              <td class="data-table__cell" role="cell" data-label="ESP32-DevKitC">890 ₽</td>
+              <td class="data-table__cell" role="cell" data-label="Pico W">790 ₽</td>
+              <td class="data-table__cell" role="cell" data-label="UNO R4 WiFi">3 290 ₽</td>
+            </tr>
+            <tr class="data-table__row" role="row">
+              <th class="data-table__row-head" scope="row" role="rowheader">Процессор</th>
+              <td class="data-table__cell" role="cell" data-label="ESP32-DevKitC">Xtensa LX6, 2×240 МГц</td>
+              <td class="data-table__cell" role="cell" data-label="Pico W">RP2040, 2×133 МГц</td>
+              <td class="data-table__cell" role="cell" data-label="UNO R4 WiFi">RA4M1, 48 МГц</td>
+            </tr>
+            <tr class="data-table__row" role="row">
+              <th class="data-table__row-head" scope="row" role="rowheader">ОЗУ</th>
+              <td class="data-table__cell" role="cell" data-label="ESP32-DevKitC">520 КБ</td>
+              <td class="data-table__cell" role="cell" data-label="Pico W">264 КБ</td>
+              <td class="data-table__cell" role="cell" data-label="UNO R4 WiFi">32 КБ</td>
+            </tr>
+            <tr class="data-table__row" role="row">
+              <th class="data-table__row-head" scope="row" role="rowheader">Wi‑Fi / Bluetooth</th>
+              <td class="data-table__cell" role="cell" data-label="ESP32-DevKitC">Да / 4.2 + BLE</td>
+              <td class="data-table__cell" role="cell" data-label="Pico W">Да / BLE</td>
+              <td class="data-table__cell" role="cell" data-label="UNO R4 WiFi">Да / BLE (ESP32-S3)</td>
+            </tr>
+            <tr class="data-table__row" role="row">
+              <th class="data-table__row-head" scope="row" role="rowheader">Логика</th>
+              <td class="data-table__cell" role="cell" data-label="ESP32-DevKitC">3,3 В</td>
+              <td class="data-table__cell" role="cell" data-label="Pico W">3,3 В</td>
+              <td class="data-table__cell" role="cell" data-label="UNO R4 WiFi">5 В</td>
+            </tr>
+            <tr class="data-table__row" role="row">
+              <th class="data-table__row-head" scope="row" role="rowheader">Языки</th>
+              <td class="data-table__cell" role="cell" data-label="ESP32-DevKitC">C++, MicroPython</td>
+              <td class="data-table__cell" role="cell" data-label="Pico W">MicroPython, C/C++</td>
+              <td class="data-table__cell" role="cell" data-label="UNO R4 WiFi">Arduino (C++)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="reviews-title">
+      <h2 class="section__title" id="reviews-title" data-reveal>Отзывы мейкеров</h2>
+      <div class="reviews">
+        <figure class="review-card" data-reveal>
+          <blockquote class="review-card__text">Собрал метеостанцию за вечер: BME280 по I²C, данные уходят в Home Assistant по MQTT. Плата определилась сразу.</blockquote>
+          <figcaption class="review-card__author">Артём, <span class="review-card__rating">оценка 5 из 5</span></figcaption>
+        </figure>
+        <figure class="review-card" data-reveal>
+          <blockquote class="review-card__text">Хорошая пайка, модуль оригинальный WROOM-32E. Минус — широкая плата, на макетке остаётся один ряд с каждой стороны.</blockquote>
+          <figcaption class="review-card__author">Ксения, <span class="review-card__rating">оценка 4 из 5</span></figcaption>
+        </figure>
+        <figure class="review-card" data-reveal>
+          <blockquote class="review-card__text">Заказал в 14:00 — вечером уже прошивал. В чате подсказали, какой драйвер ставить на Windows.</blockquote>
+          <figcaption class="review-card__author">Дмитрий, <span class="review-card__rating">оценка 5 из 5</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="similar-title">
+      <h2 class="section__title" id="similar-title" data-reveal>С этим покупают</h2>
+      <div class="products-grid">
+          <!-- ===== Товар: Raspberry Pi Pico W ===== -->
+          <article
+            class="product-card"
+            data-id="pico-w"
+            data-name="Raspberry Pi Pico W"
+            data-category="Микроконтроллеры"
+            data-price="790"
+            data-reveal>
+            <button class="product-card__fav" type="button" aria-pressed="false">
+              <svg class="product-card__fav-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><use href="#icon-heart"></use></svg>
+              <span class="visually-hidden">В избранное: Raspberry Pi Pico W</span>
+            </button>
+            <picture>
+              <source
+                type="image/webp"
+                srcset="images/products/pico-w-480.webp 480w, images/products/pico-w-960.webp 960w"
+                sizes="(min-width: 1280px) 280px, (min-width: 1024px) 30vw, (min-width: 600px) 45vw, 100vw">
+              <img
+                alt="Raspberry Pi Pico W"
+                class="product-card__image"
+                src="images/products/pico-w-480.jpg"
+                srcset="images/products/pico-w-480.jpg 480w, images/products/pico-w-960.jpg 960w"
+                sizes="(min-width: 1280px) 280px, (min-width: 1024px) 30vw, (min-width: 600px) 45vw, 100vw"
+                width="480"
+                height="320"
+                loading="lazy"
+                decoding="async">
+            </picture>
+            <p class="product-card__category">Микроконтроллеры</p>
+            <h3 class="product-card__title">Raspberry Pi Pico W</h3>
+            <p class="product-card__description">Двухъядерный RP2040 и Wi‑Fi за копейки. Программируется на MicroPython.</p>
+            <ul class="product-card__specs" aria-label="Кратко о товаре">
+              <li class="product-card__spec">RP2040</li>
+              <li class="product-card__spec">Wi‑Fi</li>
+              <li class="product-card__spec">264 КБ</li>
+              <li class="product-card__spec">MicroPython</li>
+            </ul>
+            <p class="product-card__price">790 ₽</p>
+            <div class="product-card__actions">
+              <a class="button button--secondary" href="product.html">Подробнее<span class="visually-hidden"> о товаре «Raspberry Pi Pico W»</span></a>
+              <button class="button button--primary product-card__cart" type="button">В корзину<span class="visually-hidden"> «Raspberry Pi Pico W»</span></button>
+            </div>
+          </article>
+          <!-- ===== Товар: Arduino UNO R4 WiFi ===== -->
+          <article
+            class="product-card product-card--discount"
+            data-id="uno-r4"
+            data-name="Arduino UNO R4 WiFi"
+            data-category="Микроконтроллеры"
+            data-price="3290"
+            data-old-price="3790"
+            data-reveal>
+            <button class="product-card__fav" type="button" aria-pressed="false">
+              <svg class="product-card__fav-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><use href="#icon-heart"></use></svg>
+              <span class="visually-hidden">В избранное: Arduino UNO R4 WiFi</span>
+            </button>
+            <span class="product-card__badge"><span class="visually-hidden">Скидка </span>−13%</span>
+            <picture>
+              <source
+                type="image/webp"
+                srcset="images/products/uno-r4-480.webp 480w, images/products/uno-r4-960.webp 960w"
+                sizes="(min-width: 1280px) 280px, (min-width: 1024px) 30vw, (min-width: 600px) 45vw, 100vw">
+              <img
+                alt="Arduino UNO R4 WiFi"
+                class="product-card__image"
+                src="images/products/uno-r4-480.jpg"
+                srcset="images/products/uno-r4-480.jpg 480w, images/products/uno-r4-960.jpg 960w"
+                sizes="(min-width: 1280px) 280px, (min-width: 1024px) 30vw, (min-width: 600px) 45vw, 100vw"
+                width="480"
+                height="320"
+                loading="lazy"
+                decoding="async">
+            </picture>
+            <p class="product-card__category">Микроконтроллеры</p>
+            <h3 class="product-card__title">Arduino UNO R4 WiFi</h3>
+            <p class="product-card__description">Классический форм-фактор UNO, 32-битный RA4M1, Wi‑Fi и матрица 12×8.</p>
+            <ul class="product-card__specs" aria-label="Кратко о товаре">
+              <li class="product-card__spec">RA4M1 48 МГц</li>
+              <li class="product-card__spec">Wi‑Fi</li>
+              <li class="product-card__spec">5 В логика</li>
+              <li class="product-card__spec">USB‑C</li>
+            </ul>
+            <p class="product-card__price">3 290 ₽ <s class="product-card__old-price"><span class="visually-hidden">Старая цена: </span>3 790 ₽</s></p>
+            <div class="product-card__actions">
+              <a class="button button--secondary" href="product.html">Подробнее<span class="visually-hidden"> о товаре «Arduino UNO R4 WiFi»</span></a>
+              <button class="button button--primary product-card__cart" type="button">В корзину<span class="visually-hidden"> «Arduino UNO R4 WiFi»</span></button>
+            </div>
+          </article>
+          <!-- ===== Товар: Датчик BME280 ===== -->
+          <article
+            class="product-card"
+            data-id="bme280"
+            data-name="Датчик BME280"
+            data-category="Датчики и дисплеи"
+            data-price="390"
+            data-reveal>
+            <button class="product-card__fav" type="button" aria-pressed="false">
+              <svg class="product-card__fav-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><use href="#icon-heart"></use></svg>
+              <span class="visually-hidden">В избранное: Датчик BME280</span>
+            </button>
+            <picture>
+              <source
+                type="image/webp"
+                srcset="images/products/bme280-480.webp 480w, images/products/bme280-960.webp 960w"
+                sizes="(min-width: 1280px) 280px, (min-width: 1024px) 30vw, (min-width: 600px) 45vw, 100vw">
+              <img
+                alt="Датчик BME280"
+                class="product-card__image"
+                src="images/products/bme280-480.jpg"
+                srcset="images/products/bme280-480.jpg 480w, images/products/bme280-960.jpg 960w"
+                sizes="(min-width: 1280px) 280px, (min-width: 1024px) 30vw, (min-width: 600px) 45vw, 100vw"
+                width="480"
+                height="320"
+                loading="lazy"
+                decoding="async">
+            </picture>
+            <p class="product-card__category">Датчики и дисплеи</p>
+            <h3 class="product-card__title">Датчик BME280</h3>
+            <p class="product-card__description">Температура, влажность и давление в одном модуле. Подключение по I²C или SPI.</p>
+            <ul class="product-card__specs" aria-label="Кратко о товаре">
+              <li class="product-card__spec">T / RH / P</li>
+              <li class="product-card__spec">I²C · SPI</li>
+              <li class="product-card__spec">3,3 В</li>
+            </ul>
+            <p class="product-card__price">390 ₽</p>
+            <div class="product-card__actions">
+              <a class="button button--secondary" href="product.html">Подробнее<span class="visually-hidden"> о товаре «Датчик BME280»</span></a>
+              <button class="button button--primary product-card__cart" type="button">В корзину<span class="visually-hidden"> «Датчик BME280»</span></button>
+            </div>
+          </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-cta">
+      <div>
+        <p class="footer-cta__label">// рассылка</p>
+        <h2 class="footer-cta__title">Новые платы и проекты — раз в две недели</h2>
+        <p class="footer-cta__text">Схемы подключения, поступления и скидки на наборы. Без спама, отписка в один клик.</p>
+      </div>
+      <form class="order-form subscribe" id="subscribe-form" action="#" method="post" data-success="Готово! Первое письмо придёт с ближайшей рассылкой.">
+        <label class="visually-hidden" for="subscribe-email">E-mail для рассылки</label>
+        <input class="order-form__input" id="subscribe-email" name="email" type="email" placeholder="you@mail.ru" autocomplete="email" required>
+        <button class="button button--primary" type="submit">Подписаться</button>
+        <p class="subscribe__note">Нажимая «Подписаться», вы соглашаетесь получать письма PINOUT.</p>
+      </form>
+    </div>
+    <div class="site-footer__inner">
+      <div class="site-footer__brand">
+        <a class="site-footer__logo" href="index.html" aria-label="PINOUT — на главную"><svg class="logo-mark" viewBox="0 0 64 64" width="36" height="36" aria-hidden="true" focusable="false"><use href="#logo-mark"></use></svg><span class="site-header__name">PIN<span class="site-header__name-accent">OUT</span></span></a>
+        <p class="site-footer__about">Электронные компоненты для мейкеров, студентов и инженеров. Платы, датчики и наборы, с которыми проект заработает с первого раза.</p>
+        <p class="site-footer__status">Склад онлайн · отправка сегодня</p>
+      </div>
+      <nav class="site-footer__col" aria-labelledby="footer-catalog-title">
+        <h2 class="site-footer__title" id="footer-catalog-title">Каталог</h2>
+        <ul class="site-footer__list">
+          <li><a class="site-footer__link" href="catalog.html">Микроконтроллеры</a></li>
+          <li><a class="site-footer__link" href="catalog.html">Raspberry Pi</a></li>
+          <li><a class="site-footer__link" href="catalog.html">Датчики и дисплеи</a></li>
+          <li><a class="site-footer__link" href="index.html#kits">Готовые наборы</a></li>
+        </ul>
+      </nav>
+      <nav class="site-footer__col" aria-labelledby="footer-help-title">
+        <h2 class="site-footer__title" id="footer-help-title">Покупателям</h2>
+        <ul class="site-footer__list">
+          <li><a class="site-footer__link" href="contacts.html#faq">Доставка и оплата</a></li>
+          <li><a class="site-footer__link" href="contacts.html#faq">Гарантия и возврат</a></li>
+          <li><a class="site-footer__link" href="contacts.html#feedback-title">Написать в техподдержку</a></li>
+          <li><a class="site-footer__link" href="index.html#order-steps-title">Как оформить заказ</a></li>
+        </ul>
+      </nav>
+      <nav class="site-footer__col" aria-labelledby="footer-account-title">
+        <h2 class="site-footer__title" id="footer-account-title">Аккаунт</h2>
+        <ul class="site-footer__list">
+          <li><a class="site-footer__link" href="account.html">Личный кабинет</a></li>
+          <li><a class="site-footer__link" href="cart.html">Корзина</a></li>
+          <li><a class="site-footer__link" href="account.html#favorites">Избранные товары</a></li>
+          <li><a class="site-footer__link" href="account.html#account-profile">История заказов</a></li>
+        </ul>
+      </nav>
+      <div class="site-footer__col">
+        <h2 class="site-footer__title">Контакты</h2>
+        <address class="site-footer__address">
+          <p class="site-footer__contact"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-pin"></use></svg><span>Москва, ул. Мясницкая, 24</span></p>
+          <p class="site-footer__contact"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-phone"></use></svg><a href="tel:+79251080380">+7 (925) 108&#8209;03&#8209;80</a></p>
+          <p class="site-footer__contact"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-clock"></use></svg><span>Ежедневно 10:00–20:00</span></p>
+          <p class="site-footer__contact"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-mail"></use></svg><a href="mailto:hello@pinout.ru">hello@pinout.ru</a></p>
+        </address>
+        <ul class="socials site-footer__socials">
+          <li><a class="socials__link" href="https://t.me/" target="_blank" rel="noopener" aria-label="Telegram (в новой вкладке)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-telegram"></use></svg></a></li>
+          <li><a class="socials__link" href="https://vk.com/" target="_blank" rel="noopener" aria-label="ВКонтакте (в новой вкладке)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-vk"></use></svg></a></li>
+          <li><a class="socials__link" href="https://www.youtube.com/" target="_blank" rel="noopener" aria-label="YouTube (в новой вкладке)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-youtube"></use></svg></a></li>
+          <li><a class="socials__link" href="https://github.com/nguyend1en/kr3-responsive-shop" target="_blank" rel="noopener" aria-label="GitHub (в новой вкладке)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-github"></use></svg></a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="site-footer__bottom">
+      <p class="site-footer__copy">&copy; 2026 PINOUT. Все права защищены.</p>
+      <p class="site-footer__made">Собрано на <span>3,3&nbsp;В</span> и паяльнике</p>
+    </div>
+    <p class="site-footer__giant" aria-hidden="true">PINOUT</p>
+  </footer>
+  <a class="to-top" href="#top" aria-label="Наверх">
+    <svg class="to-top__chip" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+      <g class="to-top__pin to-top__pin--left"><rect x="4" y="16" width="10" height="4" rx="1"/><rect x="4" y="26" width="10" height="4" rx="1"/><rect x="4" y="36" width="10" height="4" rx="1"/><rect x="4" y="46" width="10" height="4" rx="1"/></g>
+      <g class="to-top__pin to-top__pin--right"><rect x="50" y="16" width="10" height="4" rx="1"/><rect x="50" y="26" width="10" height="4" rx="1"/><rect x="50" y="36" width="10" height="4" rx="1"/><rect x="50" y="46" width="10" height="4" rx="1"/></g>
+      <rect class="to-top__body" x="13" y="8" width="38" height="48" rx="5"/>
+      <rect class="to-top__fill" x="14.5" y="9.5" width="35" height="45" rx="4"/>
+      <path class="to-top__notch" d="M27 8.8a5 5 0 0 0 10 0z"/>
+      <path class="to-top__arrow" d="M32 44V22M24 30l8-8 8 8"/>
+    </svg>
+  </a>
+
+  <dialog class="order-dialog" id="order-dialog" aria-labelledby="order-dialog-title">
+    <h2 class="order-dialog__title" id="order-dialog-title">Купить в один клик</h2>
+    <form class="order-form" id="dlg-form" action="#" method="post">
+    <input id="selected-product" name="selected-product" type="hidden">
+          <div class="order-form__field">
+            <label class="order-form__label" for="dlg-name">Имя</label>
+            <input class="order-form__input" id="dlg-name" name="name" type="text" placeholder="Введите ваше имя" minlength="2" autocomplete="given-name" required>
+          </div>
+          <div class="order-form__field">
+            <label class="order-form__label" for="dlg-email">E-mail</label>
+            <input class="order-form__input" id="dlg-email" name="email" type="email" placeholder="example@mail.ru" autocomplete="email" required>
+          </div>
+          <div class="order-form__field">
+            <label class="order-form__label" for="dlg-phone">Телефон</label>
+            <input class="order-form__input" id="dlg-phone" name="phone" type="tel" inputmode="tel" placeholder="+7 (900) 000-00-00" pattern="^\+7 \(\d{3}\) \d{3}-\d{2}-\d{2}$" autocomplete="tel" aria-describedby="dlg-phone-hint" required>
+            <small class="order-form__hint" id="dlg-phone-hint">Формат: +7 (900) 000-00-00</small>
+          </div>
+          <div class="order-form__field">
+            <label class="order-form__label" for="dlg-date">Дата связи</label>
+            <input class="order-form__input" id="dlg-date" name="date" type="date">
+          </div>
+          <div class="order-form__field order-form__field--wide">
+            <label class="order-form__label" for="dlg-topic">Тема заявки</label>
+            <select class="order-form__select" id="dlg-topic" name="topic" required>
+              <option value="">Выберите тему</option>
+              <option value="product">Заказ товара</option>
+              <option value="consultation">Консультация</option>
+              <option value="delivery">Доставка</option>
+            </select>
+          </div>
+          <div class="order-form__field order-form__field--wide">
+            <label class="order-form__label" for="dlg-comment">Комментарий</label>
+            <textarea class="order-form__textarea" id="dlg-comment" name="comment" rows="4" placeholder="Например: нужен кабель USB или распаянные гребёнки"></textarea>
+          </div>
+          <div class="order-form__field order-form__field--checkbox">
+            <input class="order-form__checkbox" id="dlg-agreement" name="agreement" type="checkbox" required>
+            <label class="order-form__label" for="dlg-agreement">Я согласен на обработку данных</label>
+          </div>
+          <div class="order-form__actions">
+            <button class="button button--secondary" type="button" id="close-order-dialog">Закрыть</button>
+            <button class="button button--primary" type="submit">Отправить заявку</button>
+          </div>
+    </form>
+  </dialog>
+
+  <p class="success-message" id="success-message" role="status" hidden>Заказ принят! Мы свяжемся с вами в течение часа.</p>
+  <div class="chat" id="chat">
+    <section class="chat__panel" id="chat-panel" aria-labelledby="chat-title" hidden>
+      <div class="chat__header">
+        <div>
+          <h2 class="chat__title" id="chat-title">Чат с магазином</h2>
+          <p class="chat__status"><span class="chat__dot" aria-hidden="true"></span>Техподдержка на связи 10:00–20:00</p>
+        </div>
+        <button class="chat__close" type="button" aria-label="Свернуть чат">&times;</button>
+      </div>
+      <ol class="chat__messages" aria-live="polite">
+        <li class="chat__message chat__message--shop">
+          <p class="chat__author">Техподдержка PINOUT</p>
+          <p class="chat__text">Здравствуйте! Расскажите о проекте или спросите про распиновку, драйвер, доставку — специалист техподдержки ответит здесь.</p>
+        </li>
+      </ol>
+      <form class="chat__form" id="chat-form" action="#" method="post">
+        <label class="visually-hidden" for="chat-input">Ваше сообщение</label>
+        <textarea class="chat__input" id="chat-input" name="message" rows="2" placeholder="Напишите сообщение…" required></textarea>
+        <button class="chat__send" type="submit" aria-label="Отправить сообщение"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-send"></use></svg></button>
+      </form>
+    </section>
+    <button class="chat__toggle" type="button" aria-expanded="false" aria-controls="chat-panel"><svg class="chat__icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#icon-chat"></use></svg><span class="chat__toggle-text">Чат</span></button>
+  </div>
+
+</body>
+</html>
