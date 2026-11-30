@@ -81,12 +81,15 @@
         <p class="account-card__text">Войдите, чтобы видеть историю заказов, бонусы и быстрее оформлять покупки.</p>
         <form class="order-form" id="login-form" action="#" method="post" data-success="Вы вошли в личный кабинет." data-account="login">
           <div class="order-form__field order-form__field--wide">
-            <label class="order-form__label" for="login-email">E-mail</label>
-            <input class="order-form__input" id="login-email" name="email" type="email" placeholder="example@mail.ru" autocomplete="email" required>
+            <label class="order-form__label" for="login-name">Логин <span class="order-form__required" aria-hidden="true">*</span></label>
+            <input class="order-form__input" id="login-name" name="login" type="text" placeholder="Например, maker_dien" minlength="3" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false" required>
           </div>
           <div class="order-form__field order-form__field--wide">
-            <label class="order-form__label" for="login-password">Пароль</label>
-            <input class="order-form__input" id="login-password" name="password" type="password" minlength="6" autocomplete="current-password" required>
+            <label class="order-form__label" for="login-password">Пароль <span class="order-form__required" aria-hidden="true">*</span></label>
+            <div class="password-field">
+              <input class="order-form__input" id="login-password" name="password" type="password" minlength="6" autocomplete="current-password" required>
+              <button class="password-field__toggle" type="button" aria-controls="login-password" aria-pressed="false" aria-label="Показать пароль"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
           </div>
           <div class="order-form__field order-form__field--checkbox">
             <input class="order-form__checkbox" id="login-remember" name="remember" type="checkbox">
@@ -94,33 +97,49 @@
           </div>
           <div class="order-form__actions">
             <button class="button button--primary" type="submit">Войти</button>
-            <a class="account-card__link" href="contacts.html#faq">Забыли пароль?</a>
+            <a class="account-card__link" href="contacts.html#feedback-title">Забыли пароль?</a>
           </div>
-          <p class="account-card__error" id="login-error" role="alert" hidden>Неверный e-mail или пароль. Попробуйте ещё раз.</p>
+          <p class="account-card__error" id="login-error" role="alert" hidden>Неверный логин или пароль. Попробуйте ещё раз.</p>
         </form>
       </section>
 
       <section class="account-card account-card--accent" aria-labelledby="register-title">
         <h2 class="account-card__title" id="register-title">Регистрация</h2>
-        <p class="account-card__text">Новый покупатель? Создайте аккаунт за минуту. Поля со звёздочкой <span class="order-form__required" aria-hidden="true">*</span> обязательны.</p>
+        <p class="account-card__text">Новый покупатель? Достаточно имени, логина и пароля. Поля со звёздочкой <span class="order-form__required" aria-hidden="true">*</span> обязательны.</p>
         <form class="order-form" id="register-form" action="#" method="post" data-success="Аккаунт создан, вы вошли в личный кабинет." data-account="register">
           <div class="order-form__field">
             <label class="order-form__label" for="reg-name">Имя <span class="order-form__required" aria-hidden="true">*</span></label>
             <input class="order-form__input" id="reg-name" name="name" type="text" minlength="2" autocomplete="given-name" required>
           </div>
           <div class="order-form__field">
-            <label class="order-form__label" for="reg-phone">Телефон <span class="order-form__required" aria-hidden="true">*</span></label>
-            <input class="order-form__input" id="reg-phone" name="phone" type="tel" inputmode="tel" placeholder="+7 (925) 108-03-80" pattern="^\+7 \(\d{3}\) \d{3}-\d{2}-\d{2}$" autocomplete="tel" aria-describedby="reg-phone-hint" required>
-            <small class="order-form__hint" id="reg-phone-hint">Формат: +7 (925) 108-03-80</small>
-          </div>
-          <div class="order-form__field order-form__field--wide">
-            <label class="order-form__label" for="reg-email">E-mail <span class="order-form__required" aria-hidden="true">*</span></label>
-            <input class="order-form__input" id="reg-email" name="email" type="email" placeholder="example@mail.ru" autocomplete="email" required>
+            <label class="order-form__label" for="reg-login">Логин <span class="order-form__required" aria-hidden="true">*</span></label>
+            <input class="order-form__input" id="reg-login" name="login" type="text" minlength="3" maxlength="20" pattern="[A-Za-z0-9_.\-]{3,20}" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="reg-login-hint" required>
+            <small class="order-form__hint" id="reg-login-hint">3–20 символов: латинские буквы, цифры, точка, дефис, подчёркивание</small>
           </div>
           <div class="order-form__field order-form__field--wide">
             <label class="order-form__label" for="reg-password">Пароль <span class="order-form__required" aria-hidden="true">*</span></label>
-            <input class="order-form__input" id="reg-password" name="password" type="password" minlength="8" autocomplete="new-password" aria-describedby="reg-password-hint" required>
-            <small class="order-form__hint" id="reg-password-hint">Не меньше 8 символов</small>
+            <div class="password-field">
+              <input class="order-form__input" id="reg-password" name="password" type="password" minlength="6" autocomplete="new-password" aria-describedby="reg-password-hint" required>
+              <button class="password-field__toggle" type="button" aria-controls="reg-password" aria-pressed="false" aria-label="Показать пароль"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
+            <small class="order-form__hint" id="reg-password-hint">Не меньше 6 символов</small>
+          </div>
+          <div class="order-form__field order-form__field--wide">
+            <label class="order-form__label" for="reg-password2">Повторите пароль <span class="order-form__required" aria-hidden="true">*</span></label>
+            <div class="password-field">
+              <input class="order-form__input" id="reg-password2" name="password2" type="password" minlength="6" autocomplete="new-password" required>
+              <button class="password-field__toggle" type="button" aria-controls="reg-password2" aria-pressed="false" aria-label="Показать пароль"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
+          </div>
+          <div class="order-form__field">
+            <label class="order-form__label" for="reg-phone">Телефон</label>
+            <input class="order-form__input" id="reg-phone" name="phone" type="tel" inputmode="tel" placeholder="+7 (925) 108-03-80" pattern="^\+7 \(\d{3}\) \d{3}-\d{2}-\d{2}$" autocomplete="tel" aria-describedby="reg-phone-hint">
+            <small class="order-form__hint" id="reg-phone-hint">Необязательно. Формат: +7 (925) 108-03-80</small>
+          </div>
+          <div class="order-form__field">
+            <label class="order-form__label" for="reg-email">E-mail</label>
+            <input class="order-form__input" id="reg-email" name="email" type="email" placeholder="example@mail.ru" autocomplete="email" aria-describedby="reg-email-hint">
+            <small class="order-form__hint" id="reg-email-hint">Необязательно — для чеков и статуса заказа</small>
           </div>
           <div class="order-form__field order-form__field--checkbox">
             <input class="order-form__checkbox" id="reg-agreement" name="agreement" type="checkbox" required>
@@ -129,7 +148,7 @@
           <div class="order-form__actions">
             <button class="button button--primary" type="submit">Зарегистрироваться</button>
           </div>
-          <p class="account-card__error" id="register-error" role="alert" hidden>Пользователь с таким e-mail уже зарегистрирован. Войдите в аккаунт.</p>
+          <p class="account-card__error" id="register-error" role="alert" hidden>Этот логин уже занят. Придумайте другой или войдите в аккаунт.</p>
         </form>
       </section>
     </div>
@@ -140,7 +159,7 @@
         <span class="profile__avatar" id="profile-avatar" aria-hidden="true"></span>
         <div class="profile__who">
           <h2 class="profile__title" id="profile-title" tabindex="-1">Здравствуйте, <span id="profile-name"></span>!</h2>
-          <p class="profile__meta"><span id="profile-email"></span> · <span id="profile-phone"></span></p>
+          <p class="profile__meta" id="profile-meta"></p>
         </div>
         <button class="button button--secondary profile__logout" id="logout" type="button">Выйти</button>
       </div>

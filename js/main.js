@@ -534,6 +534,7 @@ const USERS_KEY = 'pinout-users';
 const SESSION_KEY = 'pinout-session';
 const DEMO_USER = {
   name: 'Dien',
+  login: 'admin',
   email: 'admin@pinout.ru',
   password: 'admin123',
   phone: '+7 (900) 123-45-67',
@@ -560,26 +561,40 @@ function writeJSON(key, value) {
   }
 }
 
-// демо-аккаунт всегда есть в списке пользователей
+// Вход по простой паре «логин + пароль». Логин сравнивается без учёта регистра.
+function normalizeLogin(value) {
+  return String(value || '').trim().toLowerCase();
+}
+
+// демо-аккаунт всегда есть в списке пользователей;
+// у старых аккаунтов (вход по e-mail) логином становится e-mail
 function getUsers() {
   const users = readJSON(USERS_KEY, []);
-  if (!users.some((user) => user.email === DEMO_USER.email)) {
+  users.forEach((user) => {
+    if (!user.login) user.login = normalizeLogin(user.email);
+  });
+  if (!users.some((user) => user.login === DEMO_USER.login)) {
     users.unshift(JSON.parse(JSON.stringify(DEMO_USER)));
   }
   return users;
 }
 
+function findUser(users, login) {
+  const key = normalizeLogin(login);
+  return users.find((user) => user.login === key || normalizeLogin(user.email) === key) || null;
+}
+
 function currentUser() {
-  const email = readJSON(SESSION_KEY, null);
-  return email ? getUsers().find((user) => user.email === email) || null : null;
+  const login = readJSON(SESSION_KEY, null);
+  return login ? findUser(getUsers(), login) : null;
 }
 
 // заказ из корзины попадает в историю вошедшего пользователя
 function recordOrder(cart) {
-  const email = readJSON(SESSION_KEY, null);
-  if (!email || cart.length === 0) return;
+  const login = readJSON(SESSION_KEY, null);
+  if (!login || cart.length === 0) return;
   const users = getUsers();
-  const user = users.find((entry) => entry.email === email);
+  const user = findUser(users, login);
   if (!user) return;
   const sum = cart.reduce((total, item) => total + item.price * item.qty, 0);
   user.orders.unshift({
@@ -596,36 +611,45 @@ function recordOrder(cart) {
 function handleAccount(form) {
   const users = getUsers();
   if (form.dataset.account === 'login') {
-    const email = form.elements.email.value.trim().toLowerCase();
-    const user = users.find((entry) => entry.email === email && entry.password === form.elements.password.value);
+    const user = findUser(users, form.elements.login.value);
     const error = document.getElementById('login-error');
-    if (!user) {
+    if (!user || user.password !== form.elements.password.value) {
       error.hidden = false;
       form.elements.password.setAttribute('aria-invalid', 'true');
+      form.elements.password.value = '';
       form.elements.password.focus();
+      notify('Неверный логин или пароль.', { type: 'error', title: 'Вход не выполнен' });
       return false;
     }
     error.hidden = true;
-    writeJSON(SESSION_KEY, user.email);
+    writeJSON(SESSION_KEY, user.login);
   } else {
-    const email = form.elements.email.value.trim().toLowerCase();
+    const login = normalizeLogin(form.elements.login.value);
     const error = document.getElementById('register-error');
-    if (users.some((entry) => entry.email === email)) {
+    if (form.elements.password.value !== form.elements.password2.value) {
+      form.elements.password2.setAttribute('aria-invalid', 'true');
+      form.elements.password2.focus();
+      notify('Пароли не совпадают. Введите пароль ещё раз.', { type: 'error', title: 'Регистрация' });
+      return false;
+    }
+    if (findUser(users, login)) {
       error.hidden = false;
-      form.elements.email.setAttribute('aria-invalid', 'true');
-      form.elements.email.focus();
+      form.elements.login.setAttribute('aria-invalid', 'true');
+      form.elements.login.focus();
+      notify(`Логин «${login}» уже занят.`, { type: 'warning', title: 'Регистрация' });
       return false;
     }
     error.hidden = true;
     users.push({
       name: form.elements.name.value.trim(),
-      email,
+      login,
+      email: form.elements.email.value.trim().toLowerCase(),
       password: form.elements.password.value,
       phone: form.elements.phone.value,
       orders: [],
     });
     writeJSON(USERS_KEY, users);
-    writeJSON(SESSION_KEY, email);
+    writeJSON(SESSION_KEY, login);
   }
   renderAccount(true);
   return true;
@@ -649,8 +673,8 @@ function renderAccount(moveFocus = false) {
 
   document.getElementById('profile-avatar').textContent = user.name.charAt(0).toUpperCase();
   document.getElementById('profile-name').textContent = user.name;
-  document.getElementById('profile-email').textContent = user.email;
-  document.getElementById('profile-phone').textContent = user.phone;
+  // логин, e-mail и телефон через точку; пустые поля пропускаются
+  document.getElementById('profile-meta').textContent = [`@${user.login}`, user.email, user.phone].filter(Boolean).join(' · ');
 
   const spent = user.orders.reduce((total, order) => total + order.total, 0);
   document.getElementById('stat-orders').textContent = user.orders.length;
@@ -693,12 +717,23 @@ if (logout) {
       // ничего
     }
     renderAccount();
-    document.getElementById('login-email').focus();
+    document.getElementById('login-name').focus();
     notify('Вы вышли из личного кабинета. До встречи!', { type: 'info', title: 'Выход' });
   });
 }
 
 renderAccount();
+
+// кнопка-глаз: показать или скрыть пароль
+document.querySelectorAll('.password-field__toggle').forEach((button) => {
+  button.addEventListener('click', () => {
+    const input = document.getElementById(button.getAttribute('aria-controls'));
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    button.setAttribute('aria-pressed', String(show));
+    button.setAttribute('aria-label', show ? 'Скрыть пароль' : 'Показать пароль');
+  });
+});
 
 // кнопка «Спросить техподдержку» открывает чат (без JS ведёт к форме на странице «Контакты»)
 document.querySelectorAll('[data-open-chat]').forEach((link) => {

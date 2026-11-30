@@ -3931,3 +3931,35 @@ html:not(.js) .to-top,
     transform: scaleX(0);
   }
 }
+
+/* ===== 35. Поле пароля с кнопкой «показать» ===== */
+.password-field {
+  position: relative;
+}
+
+.password-field .order-form__input {
+  padding-right: 52px;
+}
+
+.password-field__toggle {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--color-muted);
+  background: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.password-field__toggle:hover,
+.password-field__toggle[aria-pressed="true"] {
+  color: var(--color-accent);
+}
