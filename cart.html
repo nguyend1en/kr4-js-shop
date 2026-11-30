@@ -76,6 +76,7 @@
         <div class="catalog__toolbar">
           <h2 class="catalog__title" id="cart-title" tabindex="-1">Товары в корзине</h2>
           <p class="catalog__count" id="cart-count">0 товаров</p>
+          <button class="cart__clear" id="cart-clear" type="button" hidden>Очистить корзину</button>
         </div>
         <!-- список заполняет js/main.js из localStorage -->
         <ul class="cart__list" id="cart-list"></ul>
@@ -90,19 +91,43 @@
 
       <aside class="cart-summary" aria-labelledby="summary-title">
         <h2 class="cart-summary__title" id="summary-title">Ваш заказ</h2>
+        <fieldset class="delivery" id="delivery">
+          <legend class="delivery__legend">Способ получения</legend>
+          <label class="delivery__option">
+            <input class="delivery__radio" type="radio" name="delivery" value="courier" checked>
+            <span class="delivery__name">Курьер по Москве</span>
+            <span class="delivery__price">300 ₽, от 5 000 ₽ — бесплатно</span>
+          </label>
+          <label class="delivery__option">
+            <input class="delivery__radio" type="radio" name="delivery" value="pickup">
+            <span class="delivery__name">Пункт выдачи на Мясницкой</span>
+            <span class="delivery__price">бесплатно</span>
+          </label>
+          <label class="delivery__option">
+            <input class="delivery__radio" type="radio" name="delivery" value="locker">
+            <span class="delivery__name">Постамат или почта</span>
+            <span class="delivery__price">150 ₽, от 5 000 ₽ — бесплатно</span>
+          </label>
+        </fieldset>
+        <div class="free-delivery" id="free-delivery">
+          <p class="free-delivery__text" id="free-delivery-text">Добавьте товары в корзину</p>
+          <div class="free-delivery__track" aria-hidden="true"><span class="free-delivery__bar" id="free-delivery-bar"></span></div>
+        </div>
         <dl class="cart-summary__list">
           <div class="cart-summary__row"><dt id="summary-items-label">Товары (0)</dt><dd id="summary-items">0 ₽</dd></div>
-          <div class="cart-summary__row cart-summary__row--discount"><dt>Скидка</dt><dd id="summary-discount">0 ₽</dd></div>
+          <div class="cart-summary__row cart-summary__row--discount"><dt>Скидка на товары</dt><dd id="summary-discount">0 ₽</dd></div>
+          <div class="cart-summary__row cart-summary__row--discount" id="summary-promo-row" hidden><dt id="summary-promo-label">Промокод</dt><dd id="summary-promo">0 ₽</dd></div>
           <div class="cart-summary__row"><dt>Доставка</dt><dd id="summary-delivery">Бесплатно</dd></div>
           <div class="cart-summary__row cart-summary__row--total"><dt>Итого</dt><dd id="summary-total">0 ₽</dd></div>
         </dl>
-        <form class="promo" action="#" method="post">
+        <form class="promo" id="promo-form" action="#" method="post">
           <label class="promo__label" for="promo-code">Промокод</label>
           <div class="promo__group">
-            <input class="promo__input" id="promo-code" name="promo" type="text" placeholder="Например, ESP10" autocomplete="off">
-            <button class="button button--secondary promo__button" type="submit" disabled aria-describedby="promo-note">Применить</button>
+            <input class="promo__input" id="promo-code" name="promo" type="text" placeholder="Например, ESP10" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="promo-note">
+            <button class="button button--secondary promo__button" type="submit">Применить</button>
           </div>
-          <p class="promo__note" id="promo-note">Промокоды появятся после подключения backend.</p>
+          <p class="promo__note" id="promo-note">Учебные промокоды: ESP10 — скидка 10%, PINOUT500 — минус 500 ₽ при заказе от 3 000 ₽.</p>
+          <button class="promo__remove" id="promo-remove" type="button" hidden>Убрать промокод</button>
         </form>
         <a class="button button--primary cart-summary__checkout" id="cart-checkout" href="order.html">Оформить заказ</a>
         <a class="cart-summary__back" href="catalog.html">Продолжить покупки</a>
