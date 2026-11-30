@@ -172,21 +172,63 @@ document.querySelectorAll('.order-form').forEach((form) => {
         }
       });
       form.reportValidity();
-      if (form.classList.contains('order-form')) {
-        notify('Проверьте поля, выделенные красной рамкой.', { type: 'error', title: 'Форма не отправлена' });
-      }
       return;
     }
 
     if (form.dataset.account && !handleAccount(form)) return;
 
-    form.reset();
+    // оформление заказа: нужна непустая корзина
     if ('clearCart' in form.dataset) {
-      recordOrder(loadCart());
+      const cart = loadCart();
+      if (cart.length === 0) {
+        notify('В корзине нет товаров — добавьте их в каталоге.', { type: 'warning', title: 'Заказ не оформлен' });
+        return;
+      }
+      const payment = form.elements.payment.value;
+      const { order, saved } = recordOrder(cart, payment);
+      form.reset();
       saveCart([]);
+      saveCheckout({ delivery: loadCheckout().delivery, promo: '' });
+      renderOrderSummary();
+      notify(`Заказ № ${order.id} на ${formatRub(order.total)} принят. Оплата: ${order.payment}.`, { type: 'success', title: 'Заказ оформлен', duration: 7000 });
+      if (payment === 'card') {
+        notify('Ссылка на оплату картой придёт на ваш e-mail в течение 5 минут.', { type: 'info', title: 'Оплата' });
+      } else if (payment === 'invoice') {
+        notify('Счёт для организации отправим на e-mail после проверки ИНН.', { type: 'info', title: 'Оплата' });
+      }
+      if (!saved) {
+        notify('Войдите в личный кабинет, чтобы заказы сохранялись в истории.', {
+          type: 'info',
+          title: 'Совет',
+          action: { label: 'Войти', onClick: () => { window.location.href = 'account.html'; } },
+        });
+      }
+      return;
     }
+
+    form.reset();
     if (dialog && dialog.open) dialog.close();
     showMessage(form.dataset.success);
+  });
+});
+
+// Браузер не отправляет форму с ошибками и не вызывает submit — вместо этого
+// у каждого неверного поля срабатывает событие invalid. Ловим его на форме
+// (фаза перехвата), отмечаем поле и показываем одно уведомление об ошибке.
+document.querySelectorAll('.order-form').forEach((form) => {
+  let warned = false;
+  form.addEventListener('invalid', (event) => {
+    event.target.setAttribute('aria-invalid', 'true');
+    if (warned) return;
+    warned = true;
+    notify('Проверьте поля, выделенные красной рамкой.', { type: 'error', title: 'Форма не отправлена' });
+    setTimeout(() => {
+      warned = false;
+    }, 500);
+  }, true);
+  // при исправлении поля красная рамка исчезает
+  form.addEventListener('input', (event) => {
+    if (event.target.checkValidity && event.target.checkValidity()) event.target.removeAttribute('aria-invalid');
   });
 });
 
@@ -723,8 +765,8 @@ const DEMO_USER = {
   password: 'admin123',
   phone: '+7 (900) 123-45-67',
   orders: [
-    { id: 10517, date: '12.11.2026', items: 'ESP32-DevKitC V4 × 2, Датчик BME280 × 2', total: 2860, status: 'В пути' },
-    { id: 10482, date: '02.11.2026', items: 'Raspberry Pi 5, 4 ГБ × 1', total: 8490, status: 'Доставлен' },
+    { id: 10517, date: '12.11.2026', items: 'ESP32-DevKitC V4 × 2, Датчик BME280 × 2', total: 2860, payment: 'СБП', status: 'В пути' },
+    { id: 10482, date: '02.11.2026', items: 'Raspberry Pi 5, 4 ГБ × 1', total: 8490, payment: 'Карта онлайн', status: 'Доставлен' },
   ],
 };
 
@@ -773,22 +815,34 @@ function currentUser() {
   return login ? findUser(getUsers(), login) : null;
 }
 
-// заказ из корзины попадает в историю вошедшего пользователя
-function recordOrder(cart) {
-  const login = readJSON(SESSION_KEY, null);
-  if (!login || cart.length === 0) return;
-  const users = getUsers();
-  const user = findUser(users, login);
-  if (!user) return;
-  const sum = cart.reduce((total, item) => total + item.price * item.qty, 0);
-  user.orders.unshift({
+// способы оплаты: короткое название — для истории заказов
+const PAYMENTS = {
+  card: 'Карта онлайн',
+  sbp: 'СБП',
+  cash: 'При получении',
+  invoice: 'Счёт для организации',
+};
+
+// заказ из корзины; вошедшему пользователю он попадает в историю
+function recordOrder(cart, payment) {
+  const totals = calcTotals(cart);
+  const order = {
     id: 10000 + (Date.now() % 90000),
     date: new Date().toLocaleDateString('ru-RU'),
     items: cart.map((item) => `${item.name} × ${item.qty}`).join(', '),
-    total: sum + (sum < 5000 ? 300 : 0),
+    total: totals.total,
+    delivery: totals.delivery.label,
+    payment: PAYMENTS[payment] || PAYMENTS.card,
     status: 'Принят',
-  });
-  writeJSON(USERS_KEY, users);
+  };
+  const login = readJSON(SESSION_KEY, null);
+  const users = getUsers();
+  const user = login ? findUser(users, login) : null;
+  if (user) {
+    user.orders.unshift(order);
+    writeJSON(USERS_KEY, users);
+  }
+  return { order, saved: Boolean(user) };
 }
 
 // вызывается из общего обработчика форм; true — вход выполнен
@@ -870,7 +924,7 @@ function renderAccount(moveFocus = false) {
   body.replaceChildren(...user.orders.map((order) => {
     const row = document.createElement('tr');
     row.className = 'data-table__row';
-    const cells = [`№ ${order.id}`, order.date, order.items, formatRub(order.total)];
+    const cells = [`№ ${order.id}`, order.date, order.items, formatRub(order.total), order.payment || '—'];
     cells.forEach((text, index) => {
       const cell = document.createElement(index === 0 ? 'th' : 'td');
       cell.className = index === 0 ? 'data-table__row-head' : 'data-table__cell';
@@ -1209,4 +1263,83 @@ if (!document.getElementById('cart-list') && !document.getElementById('order-for
       action: { label: 'Оформить', onClick: () => { window.location.href = 'cart.html'; } },
     });
   }
+}
+
+// ===== Оформление заказа: состав, доставка, оплата =====
+const orderForm = document.getElementById('order-form');
+
+function renderOrderSummary() {
+  const list = document.getElementById('order-summary-list');
+  if (!list) return;
+  const cart = loadCart();
+  const totals = calcTotals(cart);
+  list.replaceChildren(...cart.map((item) => {
+    const li = makeElement('li', 'order-summary__item');
+    li.append(makeElement('span', 'order-summary__name', `${item.name} × ${item.qty}`), makeElement('span', 'order-summary__sum', formatRub(item.price * item.qty)));
+    return li;
+  }));
+  document.getElementById('order-summary-empty').hidden = cart.length > 0;
+  document.getElementById('order-sum-items-label').textContent = `Товары (${totals.qty})`;
+  document.getElementById('order-sum-items').textContent = formatRub(totals.subtotal);
+  document.getElementById('order-sum-promo-row').hidden = !totals.promo;
+  if (totals.promo) {
+    document.getElementById('order-sum-promo-label').textContent = `Промокод ${totals.promo.label}`;
+    document.getElementById('order-sum-promo').textContent = `−${formatRub(totals.promoDiscount)}`;
+  }
+  document.getElementById('order-sum-delivery').textContent = totals.deliveryCost ? formatRub(totals.deliveryCost) : 'Бесплатно';
+  if (orderForm) {
+    const checked = orderForm.querySelector('.pay__radio:checked');
+    document.getElementById('order-sum-payment').textContent = PAYMENTS[checked ? checked.value : 'card'];
+  }
+  document.getElementById('order-sum-total').textContent = formatRub(totals.total);
+}
+
+if (orderForm) {
+  const deliverySelect = document.getElementById('order-topic');
+  const innField = document.getElementById('inn-field');
+  const innInput = document.getElementById('order-inn');
+
+  // способ получения берём из корзины и сохраняем при изменении
+  deliverySelect.value = loadCheckout().delivery;
+  deliverySelect.addEventListener('change', () => {
+    if (!DELIVERY[deliverySelect.value]) return;
+    const state = loadCheckout();
+    state.delivery = deliverySelect.value;
+    saveCheckout(state);
+    checkPaymentRules();
+    renderOrderSummary();
+  });
+
+  // оплата при получении невозможна в постамате
+  function checkPaymentRules() {
+    const cash = orderForm.querySelector('.pay__radio[value="cash"]');
+    if (deliverySelect.value === 'locker' && cash.checked) {
+      orderForm.querySelector('.pay__radio[value="card"]').checked = true;
+      notify('В постамате нельзя оплатить при получении — выбрана оплата картой онлайн.', { type: 'warning', title: 'Способ оплаты' });
+    }
+  }
+
+  orderForm.addEventListener('change', (event) => {
+    if (!event.target.classList.contains('pay__radio')) return;
+    // для оплаты по счёту нужен ИНН — поле появляется и становится обязательным
+    const invoice = event.target.value === 'invoice';
+    innField.hidden = !invoice;
+    innInput.disabled = !invoice;
+    innInput.required = invoice;
+    if (invoice) innInput.focus();
+    checkPaymentRules();
+    renderOrderSummary();
+  });
+
+  orderForm.addEventListener('reset', () => {
+    innField.hidden = true;
+    innInput.disabled = true;
+    innInput.required = false;
+    setTimeout(() => {
+      deliverySelect.value = loadCheckout().delivery;
+      renderOrderSummary();
+    });
+  });
+
+  renderOrderSummary();
 }
