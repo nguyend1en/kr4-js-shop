@@ -139,10 +139,6 @@
     grid-template-columns: 1fr 1fr;
   }
 
-  .success-message {
-    left: auto;
-    max-width: 380px;
-  }
 
   /* товар в корзине: фото | описание | количество и сумма */
   .cart-item {
@@ -483,9 +479,6 @@
     bottom: 112px;
   }
 
-  .js .success-message {
-    bottom: 96px;
-  }
 
   .map-block--wide .map-block__frame {
     aspect-ratio: 21 / 9;
@@ -662,6 +655,21 @@
   .product-card__fav-icon {
     width: 22px;
     height: 22px;
+  }
+}
+
+/* уведомления на планшете и desktop — узкой колонкой справа */
+@media (min-width: 600px) {
+  .toasts {
+    left: auto;
+    width: 380px;
+  }
+}
+
+/* способы оплаты в две колонки с 600px */
+@media (min-width: 600px) {
+  .pay__options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

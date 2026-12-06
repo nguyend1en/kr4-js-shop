@@ -76,7 +76,7 @@
       <section class="section" aria-labelledby="order-form-title">
         <h2 class="section__title" id="order-form-title">Ваши данные</h2>
         <p class="order-form__note">Поля, отмеченные звёздочкой <span class="order-form__required" aria-hidden="true">*</span>, обязательны для заполнения.</p>
-        <form class="order-form" id="order-form" action="#" method="post" data-clear-cart data-success="Заказ принят! Корзина очищена, менеджер подтвердит отправку в течение часа.">
+        <form class="order-form" id="order-form" action="#" method="post" data-clear-cart data-success="Заказ принят!">
           <div class="order-form__field">
             <label class="order-form__label" for="order-name">Имя <span class="order-form__required" aria-hidden="true">*</span></label>
             <input class="order-form__input" id="order-name" name="name" type="text" placeholder="Введите ваше имя" minlength="2" autocomplete="given-name" required>
@@ -116,6 +116,36 @@
               <option value="locker">Постамат или почта</option>
             </select>
           </div>
+          <fieldset class="order-form__field order-form__field--wide pay">
+            <legend class="order-form__label">Способ оплаты <span class="order-form__required" aria-hidden="true">*</span></legend>
+            <div class="pay__options">
+              <label class="pay__option">
+                <input class="pay__radio" type="radio" name="payment" value="card" checked required>
+                <span class="pay__name">Банковская карта онлайн</span>
+                <span class="pay__desc">Мир, Visa, Mastercard — ссылка на защищённую оплату придёт на e-mail</span>
+              </label>
+              <label class="pay__option">
+                <input class="pay__radio" type="radio" name="payment" value="sbp">
+                <span class="pay__name">СБП</span>
+                <span class="pay__desc">Оплата по QR-коду в приложении любого банка</span>
+              </label>
+              <label class="pay__option">
+                <input class="pay__radio" type="radio" name="payment" value="cash">
+                <span class="pay__name">При получении</span>
+                <span class="pay__desc">Картой или наличными курьеру и в пункте выдачи</span>
+              </label>
+              <label class="pay__option">
+                <input class="pay__radio" type="radio" name="payment" value="invoice">
+                <span class="pay__name">По счёту для организаций</span>
+                <span class="pay__desc">Счёт на юрлицо или ИП, понадобится ИНН</span>
+              </label>
+            </div>
+          </fieldset>
+          <div class="order-form__field order-form__field--wide" id="inn-field" hidden>
+            <label class="order-form__label" for="order-inn">ИНН организации <span class="order-form__required" aria-hidden="true">*</span></label>
+            <input class="order-form__input" id="order-inn" name="inn" type="text" inputmode="numeric" pattern="\d{10}|\d{12}" aria-describedby="order-inn-hint" disabled>
+            <small class="order-form__hint" id="order-inn-hint">10 цифр для юрлица или 12 для ИП</small>
+          </div>
           <div class="order-form__field order-form__field--wide">
             <label class="order-form__label" for="order-comment">Комментарий</label>
             <textarea class="order-form__textarea" id="order-comment" name="comment" rows="4" placeholder="Например: распаять гребёнки, нужен чек для университета"></textarea>
@@ -131,8 +161,22 @@
         </form>
       </section>
 
-      <aside class="aside-info order-layout__aside" aria-labelledby="order-aside-title">
-        <h2 class="aside-info__title" id="order-aside-title">Что будет дальше</h2>
+      <aside class="aside-info order-layout__aside" aria-labelledby="order-summary-title">
+        <section class="order-summary" id="order-summary">
+          <h2 class="aside-info__title" id="order-summary-title">Ваш заказ</h2>
+          <!-- список заполняет js/main.js из корзины -->
+          <ul class="order-summary__list" id="order-summary-list"></ul>
+          <p class="order-summary__empty" id="order-summary-empty" hidden>Корзина пуста. <a href="catalog.html">Перейти в каталог</a></p>
+          <dl class="cart-summary__list">
+            <div class="cart-summary__row"><dt id="order-sum-items-label">Товары</dt><dd id="order-sum-items">0 ₽</dd></div>
+            <div class="cart-summary__row cart-summary__row--discount" id="order-sum-promo-row" hidden><dt id="order-sum-promo-label">Промокод</dt><dd id="order-sum-promo">0 ₽</dd></div>
+            <div class="cart-summary__row"><dt>Доставка</dt><dd id="order-sum-delivery">Бесплатно</dd></div>
+            <div class="cart-summary__row"><dt>Оплата</dt><dd id="order-sum-payment">Картой онлайн</dd></div>
+            <div class="cart-summary__row cart-summary__row--total"><dt>Итого</dt><dd id="order-sum-total">0 ₽</dd></div>
+          </dl>
+          <a class="cart-summary__back" href="cart.html">Изменить корзину</a>
+        </section>
+        <h3 class="order-summary__next">Что будет дальше</h3>
         <ol class="order-steps">
           <li class="order-steps__item">Склад проверит наличие и соберёт заказ.</li>
           <li class="order-steps__item">Менеджер подтвердит отправку по e-mail.</li>
@@ -222,7 +266,6 @@
     </svg>
   </a>
 
-  <p class="success-message" id="success-message" role="status" hidden>Заказ принят! Мы свяжемся с вами в течение часа.</p>
   <div class="chat" id="chat">
     <section class="chat__panel" id="chat-panel" aria-labelledby="chat-title" hidden>
       <div class="chat__header">
