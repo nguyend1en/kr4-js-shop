@@ -11,6 +11,8 @@ function findProduct(slug) {
 
 // скидка в процентах по старой цене (для бейджа «−13%»)
 function getDiscountPercent(item) {
+  // с сервера Go скидка приходит готовой (поле discountPercent)
+  if (typeof item.discountPercent === 'number') return item.discountPercent;
   return item.oldPrice ? Math.round((1 - item.price / item.oldPrice) * 100) : 0;
 }
 
@@ -135,10 +137,15 @@ function renderProducts(container, list) {
 }
 
 // подборки на главной и на странице товара: <div data-products="esp32,rpi5">
-document.querySelectorAll('.products-grid[data-products]').forEach((grid) => {
-  const list = grid.dataset.products.split(',').map(findProduct).filter(Boolean);
-  renderProducts(grid, list);
-});
+function renderCollections() {
+  document.querySelectorAll('.products-grid[data-products]').forEach((grid) => {
+    const list = grid.dataset.products.split(',').map(findProduct).filter(Boolean);
+    renderProducts(grid, list);
+  });
+}
+renderCollections();
+// каталог пришёл с сервера Go — перерисовываем подборки
+document.addEventListener('products:loaded', renderCollections);
 
 // ===== Поиск, фильтры и сортировка каталога =====
 const catalogGrid = document.querySelector('#catalog-grid');
@@ -225,7 +232,8 @@ if (catalogGrid) {
     const list = sortProducts(filterProducts(products, catalogState), catalogState.sort);
     renderProducts(catalogGrid, list);
 
-    countElement.textContent = `Найдено: ${list.length} ${plural(list.length, ['товар', 'товара', 'товаров'])}`;
+    const source = productsSource === 'server' ? ' · данные с сервера Go' : '';
+    countElement.textContent = `Найдено: ${list.length} ${plural(list.length, ['товар', 'товара', 'товаров'])}${source}`;
     titleElement.textContent = catalogState.category === 'all' ? 'Все товары' : CATEGORIES[catalogState.category];
 
     // пустое состояние с пояснением, что именно не нашлось
@@ -279,6 +287,9 @@ if (catalogGrid) {
     catalogState.onlyFavs = !catalogState.onlyFavs;
     renderCatalog();
   });
+
+  // каталог пришёл с сервера Go — перерисовываем с теми же фильтрами
+  document.addEventListener('products:loaded', renderCatalog);
 
   // избранное изменилось — пересобираем список, если включён фильтр
   document.addEventListener('favorites:change', () => {
