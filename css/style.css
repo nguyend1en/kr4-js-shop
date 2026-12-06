@@ -4391,3 +4391,64 @@ html:not(.js) .to-top,
   color: var(--color-accent);
   border-color: var(--color-accent);
 }
+
+/* ===== 41. Ошибки и сообщения форм (КР №4) ===== */
+.order-form__error {
+  display: flex;
+  gap: 6px;
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-danger);
+}
+
+.order-form__error::before {
+  content: "!";
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--color-bg);
+  background-color: var(--color-danger);
+  border-radius: 50%;
+}
+
+.order-form__field--checkbox {
+  flex-wrap: wrap;
+}
+
+.order-form__field--checkbox .order-form__error {
+  flex-basis: 100%;
+}
+
+.form-message {
+  grid-column: 1 / -1;
+  flex-basis: 100%;
+  margin: 0;
+  padding: 12px 14px;
+  font-weight: 600;
+  border: 1px solid;
+  border-radius: var(--radius-md);
+}
+
+.form-message--error {
+  color: var(--color-danger);
+  background-color: rgba(255, 122, 122, 0.08);
+  border-color: rgba(255, 122, 122, 0.35);
+}
+
+.form-message--success {
+  color: var(--color-success);
+  background-color: rgba(61, 220, 132, 0.08);
+  border-color: rgba(61, 220, 132, 0.35);
+}
+
+.button.is-loading {
+  cursor: progress;
+  opacity: 0.8;
+}
