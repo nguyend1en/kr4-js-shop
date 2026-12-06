@@ -437,13 +437,14 @@ const PAYMENTS = {
 };
 
 // заказ из корзины; вошедшему пользователю он попадает в историю
-function recordOrder(cart, payment) {
+// serverOrder — ответ Go-сервера (если сайт запущен через server.go)
+function recordOrder(cart, payment, serverOrder) {
   const totals = calcTotals(cart);
   const order = {
-    id: 10000 + (Date.now() % 90000),
+    id: serverOrder ? serverOrder.id : 10000 + (Date.now() % 90000),
     date: new Date().toLocaleDateString('ru-RU'),
     items: cart.map((item) => `${item.name} × ${item.qty}`).join(', '),
-    total: totals.total,
+    total: serverOrder ? serverOrder.total : totals.total,
     delivery: totals.delivery.label,
     payment: PAYMENTS[payment] || PAYMENTS.card,
     status: 'Принят',

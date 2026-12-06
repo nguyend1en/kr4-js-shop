@@ -169,11 +169,12 @@ function simulateSend(form, done) {
   }, 800);
 }
 
-// успешное оформление заказа: запись в историю, очистка корзины, сообщения
-function completeOrder(form) {
+// успешное оформление заказа: запись в историю, очистка корзины, сообщения.
+// serverOrder — ответ Go-сервера: номер и сумма заказа берутся из него.
+function completeOrder(form, serverOrder) {
   const cart = loadCart();
   const payment = form.elements.payment.value;
-  const { order, saved } = recordOrder(cart, payment);
+  const { order, saved } = recordOrder(cart, payment, serverOrder);
   form.reset();
   saveCart([]);
   saveCheckout({ delivery: loadCheckout().delivery, promo: '' });
@@ -191,6 +192,50 @@ function completeOrder(form) {
       title: 'Совет',
       action: { label: 'Войти', onClick: () => { window.location.href = 'account.html'; } },
     });
+  }
+}
+
+// отправка заказа на Go-сервер: сервер ещё раз проверяет поля и сам считает сумму
+async function submitOrderToServer(form) {
+  const button = form.querySelector('[type="submit"]');
+  const label = button.textContent;
+  button.disabled = true;
+  button.classList.add('is-loading');
+  button.textContent = 'Отправляем…';
+  form.setAttribute('aria-busy', 'true');
+
+  const checkout = loadCheckout();
+  const payload = {
+    name: form.elements.name.value.trim(),
+    email: form.elements.email.value.trim(),
+    phone: form.elements.phone.value.trim(),
+    payment: form.elements.payment.value,
+    delivery: checkout.delivery,
+    promo: checkout.promo,
+    items: loadCart().map((item) => ({ id: item.id, qty: item.qty })),
+  };
+
+  try {
+    const { ok, data } = await sendOrder(payload);
+    if (ok) {
+      completeOrder(form, data);
+      return;
+    }
+    // ошибки по полям от сервера показываем так же, как свои
+    const fields = data.fields || {};
+    Object.entries(fields).forEach(([name, message]) => {
+      const field = form.elements[name];
+      const target = field instanceof RadioNodeList ? field[0] : field;
+      if (target) setFieldError(target, message);
+    });
+    setFormMessage(form, `Сервер не принял заказ: ${fields.items || data.error || 'проверьте данные'}.`, 'error');
+  } catch (error) {
+    setFormMessage(form, 'Сервер не отвечает. Проверьте, что запущен go run server.go, и попробуйте ещё раз.', 'error');
+  } finally {
+    button.disabled = false;
+    button.classList.remove('is-loading');
+    button.textContent = label;
+    form.removeAttribute('aria-busy');
   }
 }
 
@@ -247,6 +292,12 @@ document.querySelectorAll('.order-form').forEach((form) => {
     if ('clearCart' in form.dataset && loadCart().length === 0) {
       setFormMessage(form, 'В корзине нет товаров — добавьте их в каталоге.', 'error');
       notify('В корзине нет товаров — добавьте их в каталоге.', { type: 'warning', title: 'Заказ не оформлен' });
+      return;
+    }
+
+    // запущен Go-сервер — заказ проверяет и считает сервер
+    if (API_URL && 'clearCart' in form.dataset) {
+      submitOrderToServer(form);
       return;
     }
 
