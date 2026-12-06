@@ -11,17 +11,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Manrope:wght@400;500;600;700;800&amp;family=Unbounded:wght@600;700&amp;display=swap">
-  <link rel="stylesheet" href="css/style.css?v=7">
-  <link rel="stylesheet" href="css/responsive.css?v=7">
-  <script src="js/data.js?v=7" defer></script>
-  <script src="js/main.js?v=7" defer></script>
-  <script src="js/api.js?v=7" defer></script>
-  <script src="js/cart.js?v=7" defer></script>
-  <script src="js/favorites.js?v=7" defer></script>
-  <script src="js/catalog.js?v=7" defer></script>
-  <script src="js/account.js?v=7" defer></script>
-  <script src="js/modal.js?v=7" defer></script>
-  <script src="js/validation.js?v=7" defer></script>
+  <link rel="stylesheet" href="css/style.css?v=8">
+  <link rel="stylesheet" href="css/responsive.css?v=8">
+  <script src="js/data.js?v=8" defer></script>
+  <script src="js/main.js?v=8" defer></script>
+  <script src="js/api.js?v=8" defer></script>
+  <script src="js/cart.js?v=8" defer></script>
+  <script src="js/favorites.js?v=8" defer></script>
+  <script src="js/catalog.bundle.js?v=8" defer></script>
+  <script src="js/account.js?v=8" defer></script>
+  <script src="js/modal.js?v=8" defer></script>
+  <script src="js/validation.js?v=8" defer></script>
 </head>
 <body>
   <!-- SVG-спрайт: иконки описаны один раз, ниже они подключаются через <use href="#..."> -->
@@ -216,7 +216,7 @@
         <a class="section__more" href="catalog.html">Весь каталог</a>
       </div>
       <div class="products-grid" id="popular-grid" data-products="esp32,rpi5,uno-r4,pico-w">
-        <!-- карточки создаёт js/catalog.js из массива products -->
+        <!-- карточки создаёт React (js/catalog.bundle.js) -->
       </div>
       <noscript><p class="cart__note">Список товаров формируется JavaScript.</p></noscript>
     </section>

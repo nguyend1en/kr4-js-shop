@@ -281,10 +281,11 @@ document.querySelectorAll('.order-form').forEach((form) => {
 
     // вход и регистрация — сразу, без имитации отправки
     if (form.dataset.account) {
-      if (handleAccount(form)) {
+      handleAccount(form).then((ok) => {
+        if (!ok) return;
         form.reset();
         showMessage(form.dataset.success);
-      }
+      });
       return;
     }
 

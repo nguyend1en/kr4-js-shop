@@ -11,17 +11,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Manrope:wght@400;500;600;700;800&amp;family=Unbounded:wght@600;700&amp;display=swap">
-  <link rel="stylesheet" href="css/style.css?v=7">
-  <link rel="stylesheet" href="css/responsive.css?v=7">
-  <script src="js/data.js?v=7" defer></script>
-  <script src="js/main.js?v=7" defer></script>
-  <script src="js/api.js?v=7" defer></script>
-  <script src="js/cart.js?v=7" defer></script>
-  <script src="js/favorites.js?v=7" defer></script>
-  <script src="js/catalog.js?v=7" defer></script>
-  <script src="js/account.js?v=7" defer></script>
-  <script src="js/modal.js?v=7" defer></script>
-  <script src="js/validation.js?v=7" defer></script>
+  <link rel="stylesheet" href="css/style.css?v=8">
+  <link rel="stylesheet" href="css/responsive.css?v=8">
+  <script src="js/data.js?v=8" defer></script>
+  <script src="js/main.js?v=8" defer></script>
+  <script src="js/api.js?v=8" defer></script>
+  <script src="js/cart.js?v=8" defer></script>
+  <script src="js/favorites.js?v=8" defer></script>
+  <script src="js/catalog.bundle.js?v=8" defer></script>
+  <script src="js/account.js?v=8" defer></script>
+  <script src="js/modal.js?v=8" defer></script>
+  <script src="js/validation.js?v=8" defer></script>
 </head>
 <body>
   <!-- SVG-спрайт: иконки описаны один раз, ниже они подключаются через <use href="#..."> -->
@@ -72,117 +72,12 @@
   </header>
 
   <main id="main" tabindex="-1">
-    <nav class="breadcrumbs" aria-label="Хлебные крошки">
-      <ol class="breadcrumbs__list">
-        <li class="breadcrumbs__item"><a class="breadcrumbs__link" href="index.html">Главная</a></li>
-        <li class="breadcrumbs__item"><a class="breadcrumbs__link" href="catalog.html">Каталог</a></li>
-        <li class="breadcrumbs__item"><span class="breadcrumbs__current" aria-current="page">ESP32-DevKitC V4</span></li>
-      </ol>
-    </nav>
+    <!-- товар по адресу product.html?id=… создаёт React (src/catalog.jsx) -->
+    <div id="product-root">
+      <noscript><p class="cart__note">Карточка товара формируется JavaScript.</p></noscript>
+    </div>
 
-    <!-- ===== Товар: ESP32-DevKitC V4 ===== -->
-    <article
-      class="product-detail"
-      data-id="esp32"
-      data-name="ESP32-DevKitC V4"
-      data-category="Микроконтроллеры"
-      data-price="890">
-      <div class="product-detail__media">
-        <span class="product-card__badge product-card__badge--hit">Хит</span>
-        <picture>
-          <source
-            type="image/webp"
-            srcset="images/products/esp32-480.webp 480w, images/products/esp32-960.webp 960w"
-            sizes="(min-width: 1024px) 640px, (min-width: 768px) 50vw, 100vw">
-          <img
-            alt="ESP32-DevKitC V4"
-            class="product-detail__image"
-            src="images/products/esp32-960.jpg"
-            srcset="images/products/esp32-480.jpg 480w, images/products/esp32-960.jpg 960w"
-            sizes="(min-width: 1024px) 640px, (min-width: 768px) 50vw, 100vw"
-            width="960"
-            height="640"
-            fetchpriority="high">
-        </picture>
-      </div>
-      <div class="product-detail__info">
-        <p class="product-detail__category">Микроконтроллеры · Espressif</p>
-        <h1 class="product-detail__title">ESP32-DevKitC V4</h1>
-        <p class="product-detail__description">Официальная отладочная плата Espressif на модуле ESP32-WROOM-32E. Самый популярный выбор для проектов с Wi‑Fi: метеостанции, реле умного дома, LED-контроллеры.</p>
-        <ul class="product-card__specs" aria-label="Кратко о товаре">
-          <li class="product-card__spec">Wi‑Fi</li>
-          <li class="product-card__spec">BLE 4.2</li>
-          <li class="product-card__spec">2×240 МГц</li>
-          <li class="product-card__spec">4 МБ Flash</li>
-        </ul>
-        <ul class="product-detail__features">
-          <li class="product-detail__feature">Wi‑Fi и Bluetooth на одной плате — для умного дома и IoT</li>
-          <li class="product-detail__feature">Прошивается из Arduino IDE, ESP-IDF или MicroPython</li>
-          <li class="product-detail__feature">Выводы с шагом 2,54 мм — встаёт в макетную плату</li>
-        </ul>
-        <p class="product-detail__price">890 ₽</p>
-        <p class="product-detail__status product-detail__status--available">В наличии: 146 шт.</p>
-        <div class="product-detail__actions">
-          <button class="button button--primary product-detail__cart" type="button">В корзину</button>
-          <button class="button button--secondary product-detail__button" type="button" data-product="ESP32-DevKitC V4">Купить в один клик</button>
-        </div>
-      </div>
-    </article>
-
-    <section class="section" aria-labelledby="specs-title">
-      <h2 class="section__title" id="specs-title" data-reveal>Характеристики</h2>
-      <div class="table-wrap" role="region" aria-labelledby="specs-caption" tabindex="0">
-        <table class="data-table">
-          <caption class="data-table__caption" id="specs-caption">Технические характеристики ESP32-DevKitC V4</caption>
-          <thead>
-            <tr class="data-table__row">
-              <th class="data-table__head-cell" scope="col">Параметр</th>
-              <th class="data-table__head-cell" scope="col">Значение</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr class="data-table__row">
-              <th class="data-table__row-head" scope="row">Модуль</th>
-              <td class="data-table__cell">ESP32-WROOM-32E</td>
-            </tr>
-            <tr class="data-table__row">
-              <th class="data-table__row-head" scope="row">Процессор</th>
-              <td class="data-table__cell">Xtensa LX6, 2 ядра до 240 МГц</td>
-            </tr>
-            <tr class="data-table__row">
-              <th class="data-table__row-head" scope="row">Память</th>
-              <td class="data-table__cell">520 КБ SRAM, 4 МБ Flash</td>
-            </tr>
-            <tr class="data-table__row">
-              <th class="data-table__row-head" scope="row">Беспроводная связь</th>
-              <td class="data-table__cell">Wi‑Fi 802.11 b/g/n, Bluetooth 4.2 + BLE</td>
-            </tr>
-            <tr class="data-table__row">
-              <th class="data-table__row-head" scope="row">Выводы</th>
-              <td class="data-table__cell">38 контактов, до 34 GPIO</td>
-            </tr>
-            <tr class="data-table__row">
-              <th class="data-table__row-head" scope="row">Интерфейсы</th>
-              <td class="data-table__cell">UART, SPI, I²C, I²S, PWM, АЦП 12 бит</td>
-            </tr>
-            <tr class="data-table__row">
-              <th class="data-table__row-head" scope="row">Питание</th>
-              <td class="data-table__cell">5 В по micro-USB, логика 3,3 В</td>
-            </tr>
-            <tr class="data-table__row">
-              <th class="data-table__row-head" scope="row">USB-UART</th>
-              <td class="data-table__cell">CP2102 (драйвер для Windows — на странице «Контакты»)</td>
-            </tr>
-            <tr class="data-table__row">
-              <th class="data-table__row-head" scope="row">Гарантия</th>
-              <td class="data-table__cell">12 месяцев</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <section class="section" aria-labelledby="compare-title">
+    <section class="section" aria-labelledby="compare-title" data-only="esp32">
       <h2 class="section__title" id="compare-title" data-reveal>Сравнение с другими платами</h2>
       <div class="table-wrap" role="region" aria-labelledby="compare-caption" tabindex="0">
         <table class="data-table data-table--compare data-table--cards" role="table">
@@ -237,7 +132,7 @@
       </div>
     </section>
 
-    <section class="section" aria-labelledby="reviews-title">
+    <section class="section" aria-labelledby="reviews-title" data-only="esp32">
       <h2 class="section__title" id="reviews-title" data-reveal>Отзывы мейкеров</h2>
       <div class="reviews">
         <figure class="review-card" data-reveal>
@@ -257,8 +152,8 @@
 
     <section class="section" aria-labelledby="similar-title">
       <h2 class="section__title" id="similar-title" data-reveal>С этим покупают</h2>
-      <div class="products-grid" data-products="pico-w,uno-r4,bme280">
-        <!-- карточки создаёт js/catalog.js -->
+      <div class="products-grid" id="similar-grid">
+        <!-- карточки создаёт React -->
       </div>
       <noscript><p class="cart__note">Список товаров формируется JavaScript.</p></noscript>
     </section>
