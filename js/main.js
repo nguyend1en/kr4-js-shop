@@ -1343,3 +1343,75 @@ if (orderForm) {
 
   renderOrderSummary();
 }
+
+// ===== Практическая работа №15: основы JavaScript =====
+// Объект product описан в js/data.js — этот файл подключается раньше main.js,
+// поэтому здесь переменная product уже доступна.
+
+// 1. Форматирование цены: число -> строка с символом рубля
+function formatPrice(price) {
+  return `${price.toLocaleString('ru-RU')} ₽`;
+}
+
+// 2. Размер скидки в рублях
+function calculateDiscount(price, discountPercent) {
+  return price * discountPercent / 100;
+}
+
+// 3. Итоговая цена: использует calculateDiscount, формула скидки описана в одном месте
+function calculateFinalPrice(price, discountPercent) {
+  const discountValue = calculateDiscount(price, discountPercent);
+  return price - discountValue;
+}
+
+// 4. Статус товара по полю isAvailable (boolean)
+function getProductStatus(item) {
+  if (item.isAvailable) {
+    return 'В наличии';
+  }
+  return 'Нет в наличии';
+}
+
+// 5. Краткое описание товара из результатов остальных функций
+function createProductSummary(item) {
+  const finalPrice = calculateFinalPrice(item.price, item.discountPercent);
+  const status = getProductStatus(item);
+  return `${item.title}: ${formatPrice(finalPrice)}. Статус: ${status}.`;
+}
+
+const productDiscount = calculateDiscount(product.price, product.discountPercent);
+const productFinalPrice = calculateFinalPrice(product.price, product.discountPercent);
+const productSummary = createProductSummary(product);
+
+// вывод в консоль (DevTools → Console)
+console.log('Объект товара:', product);
+console.log('Цена:', formatPrice(product.price));
+console.log('Скидка:', formatPrice(productDiscount));
+console.log('Итоговая цена:', formatPrice(productFinalPrice));
+console.log('Статус:', getProductStatus(product));
+console.log(productSummary);
+
+// безопасный вывод на страницу через textContent (блок есть на catalog.html)
+const messageElement = document.querySelector('.js-message');
+const productOutputElement = document.querySelector('.product-output');
+
+if (messageElement && productOutputElement) {
+  messageElement.textContent = 'JavaScript подключён корректно.';
+  messageElement.classList.add('is-ok');
+
+  productOutputElement.textContent = [
+    `Товар: ${product.title} (id ${product.id}, категория ${product.category})`,
+    `Цена: ${formatPrice(product.price)}`,
+    `Скидка ${product.discountPercent}%: ${formatPrice(productDiscount)}`,
+    `Итоговая цена: ${formatPrice(productFinalPrice)}`,
+    `Рейтинг: ${product.rating}`,
+    `Статус: ${getProductStatus(product)}`,
+    '',
+    productSummary,
+  ].join('\n');
+
+  // Небезопасный подход — только для понимания, в проекте не используется:
+  // const unsafeExample = '<img src=x onerror=alert(1)>';
+  // productOutputElement.innerHTML = unsafeExample;  // браузер выполнит код из строки
+  // productOutputElement.textContent = unsafeExample; // строка покажется как обычный текст
+}
