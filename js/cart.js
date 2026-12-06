@@ -116,6 +116,7 @@ function notifyAdded(text, cart) {
   notify(text + extra, {
     type: 'success',
     title: 'Добавлено в корзину',
+    key: 'cart-added',
     action: { label: 'Открыть корзину', onClick: () => { window.location.href = 'cart.html'; } },
   });
 }
@@ -124,7 +125,7 @@ function notifyAdded(text, cart) {
 function addToCart(cart, data) {
   const found = cart.find((item) => item.id === data.id);
   if (found && found.qty >= 10) {
-    notify(`«${data.name}»: в одном заказе не больше 10 штук.`, { type: 'warning', title: 'Лимит количества' });
+    notify(`«${data.name}»: в одном заказе не больше 10 штук.`, { type: 'warning', title: 'Лимит количества', key: 'limit' });
     return;
   }
   if (found) {
@@ -312,7 +313,7 @@ if (cartList) {
     const item = cart.find((entry) => entry.id === li.dataset.id);
     if (!item) return;
     if (value > 10) {
-      notify(`«${item.name}»: в одном заказе не больше 10 штук.`, { type: 'warning', title: 'Лимит количества' });
+      notify(`«${item.name}»: в одном заказе не больше 10 штук.`, { type: 'warning', title: 'Лимит количества', key: 'limit' });
     }
     const qty = Math.min(Math.max(value || 1, 1), 10);
     item.qty = qty;
@@ -386,13 +387,13 @@ if (cartList) {
     const promo = PROMOS[code];
     const totals = calcTotals(loadCart());
     if (!code) {
-      notify('Введите промокод.', { type: 'warning', title: 'Промокод' });
+      notify('Введите промокод.', { type: 'warning', title: 'Промокод', key: 'promo' });
       promoInput.focus();
       return;
     }
     if (!promo) {
       promoInput.setAttribute('aria-invalid', 'true');
-      notify(`Промокод «${code}» не найден.`, { type: 'error', title: 'Промокод' });
+      notify(`Промокод «${code}» не найден.`, { type: 'error', title: 'Промокод', key: 'promo' });
       return;
     }
     promoInput.removeAttribute('aria-invalid');
@@ -401,9 +402,9 @@ if (cartList) {
     saveCheckout(state);
     renderSummary();
     if (totals.subtotal < promo.minTotal) {
-      notify(`Промокод ${code} сохранён и сработает при заказе от ${formatRub(promo.minTotal)}.`, { type: 'warning', title: 'Промокод' });
+      notify(`Промокод ${code} сохранён и сработает при заказе от ${formatRub(promo.minTotal)}.`, { type: 'warning', title: 'Промокод', key: 'promo' });
     } else {
-      notify(`Промокод ${promo.label} применён.`, { type: 'success', title: 'Промокод' });
+      notify(`Промокод ${promo.label} применён.`, { type: 'success', title: 'Промокод', key: 'promo' });
     }
   });
 
@@ -414,7 +415,7 @@ if (cartList) {
     promoInput.value = '';
     renderSummary();
     promoInput.focus();
-    notify('Промокод убран.', { type: 'info', title: 'Промокод' });
+    notify('Промокод убран.', { type: 'info', title: 'Промокод', key: 'promo' });
   });
 
   checkout.addEventListener('click', (event) => {

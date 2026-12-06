@@ -217,8 +217,10 @@ main:focus {
 .topbar__inner {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
   gap: var(--space-xs) var(--space-lg);
+  line-height: 1.4;
   max-width: var(--container-width);
   margin: 0 auto;
   padding: 7px var(--space-md);
@@ -244,8 +246,8 @@ main:focus {
 
 .topbar__phone {
   display: none;
-  padding: 4px 0;
   color: var(--color-text);
+  white-space: nowrap;
   text-decoration: none;
 }
 
@@ -4148,8 +4150,10 @@ html:not(.js) .to-top,
 
 .pay__option {
   display: grid;
-  grid-template-columns: 20px minmax(0, 1fr);
-  column-gap: 10px;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-content: start;
+  align-items: start;
+  column-gap: 12px;
   padding: 12px 14px;
   background-color: var(--color-bg-soft);
   border: 1px solid var(--color-line-strong);
@@ -4451,4 +4455,114 @@ html:not(.js) .to-top,
 .button.is-loading {
   cursor: progress;
   opacity: 0.8;
+}
+
+/* ===== 42. Компактные уведомления и иконки оплаты ===== */
+.toast {
+  grid-template-columns: 28px minmax(0, 1fr) 28px;
+  gap: 10px;
+  padding: 10px 8px 12px 12px;
+}
+
+.toast__icon {
+  width: 28px;
+  height: 28px;
+  font-size: 0.9rem;
+}
+
+.toast__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.toast__text {
+  font-size: 0.88rem;
+}
+
+.toast__count {
+  padding: 1px 7px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-bg);
+  background-color: var(--toast-color);
+  border-radius: var(--radius-pill);
+}
+
+.toast__count[hidden] {
+  display: none;
+}
+
+.toast__action {
+  margin-top: 6px;
+  padding: 4px 10px;
+  font-size: 0.8rem;
+}
+
+.toast__close {
+  width: 28px;
+  height: 28px;
+}
+
+/* повтор уведомления — короткий «толчок» вместо новой карточки */
+.toast.is-bumped {
+  animation: toast-bump 0.3s ease;
+}
+
+@keyframes toast-bump {
+  40% {
+    transform: scale(1.03);
+  }
+}
+
+/* иконка способа оплаты справа в карточке */
+.pay__icon {
+  display: flex;
+  grid-row: 1 / span 2;
+  grid-column: 3;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 32px;
+  color: var(--color-text);
+  background-color: var(--color-surface-2);
+  border: 1px solid var(--color-line-strong);
+  border-radius: 8px;
+}
+
+.pay__icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.pay__option:has(:checked) .pay__icon {
+  color: var(--color-accent);
+  border-color: rgba(60, 242, 200, 0.45);
+}
+
+/* мини-значки «принимаем к оплате» под названием способа */
+.pay__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pay__chip {
+  padding: 1px 6px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--color-muted);
+  border: 1px solid var(--color-line-strong);
+  border-radius: 4px;
+}
+
+.pay__name,
+.pay__desc,
+.pay__chips {
+  grid-column: 2;
 }

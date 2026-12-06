@@ -33,6 +33,10 @@
     display: inline;
   }
 
+  .topbar__inner {
+    justify-content: space-between;
+  }
+
   .js .site-nav__toggle {
     padding: 8px 16px;
   }
