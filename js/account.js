@@ -10,7 +10,9 @@ const DEMO_USER = {
   name: 'Dien',
   login: 'admin',
   email: 'admin@pinout.ru',
-  password: 'admin123',
+  // пароль admin123 хранится не открытым текстом, а как PBKDF2-хеш со случайной солью
+  salt: '9b29c2c23c2ef8ebb2a72152aa01f5fb',
+  hash: 'd4aa0e2b8840c227f07cfafc68208a574cba7d8da704c59b51bfb115ba935b85',
   phone: '+7 (900) 123-45-67',
   orders: [
     { id: 10517, date: '12.11.2026', items: 'ESP32-DevKitC V4 × 2, Датчик BME280 × 2', total: 2860, payment: 'СБП', status: 'В пути' },
@@ -64,12 +66,45 @@ function currentUser() {
 }
 
 // вызывается из общего обработчика форм; true — вход выполнен
-function handleAccount(form) {
+// ===== Пароли: PBKDF2 (Web Crypto API) =====
+// В localStorage хранится не пароль, а соль и проверочное значение (хеш).
+// При входе хеш считается заново из введённого пароля и сравнивается.
+const PBKDF2_ITERATIONS = 100000;
+
+function toHex(buffer) {
+  return Array.from(new Uint8Array(buffer), (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+function fromHex(hex) {
+  return new Uint8Array(hex.match(/.{2}/g).map((pair) => parseInt(pair, 16)));
+}
+
+async function hashPassword(password, saltHex) {
+  const salt = saltHex ? fromHex(saltHex) : crypto.getRandomValues(new Uint8Array(16));
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: PBKDF2_ITERATIONS, hash: 'SHA-256' }, key, 256);
+  return { salt: toHex(salt), hash: toHex(bits) };
+}
+
+async function checkPassword(user, password) {
+  // старые учебные аккаунты с открытым паролем переводим на хеш при входе
+  if (typeof user.password === 'string') {
+    if (user.password !== password) return false;
+    Object.assign(user, await hashPassword(password));
+    delete user.password;
+    return true;
+  }
+  const { hash } = await hashPassword(password, user.salt);
+  return hash === user.hash;
+}
+
+// вход и регистрация; возвращает Promise<boolean> — true, если вход выполнен
+async function handleAccount(form) {
   const users = getUsers();
   if (form.dataset.account === 'login') {
     const user = findUser(users, form.elements.login.value);
     const error = document.getElementById('login-error');
-    if (!user || user.password !== form.elements.password.value) {
+    if (!user || !(await checkPassword(user, form.elements.password.value))) {
       error.hidden = false;
       form.elements.password.setAttribute('aria-invalid', 'true');
       form.elements.password.value = '';
@@ -78,6 +113,7 @@ function handleAccount(form) {
       return false;
     }
     error.hidden = true;
+    writeJSON(USERS_KEY, users); // сохраняем хеш, если пароль был открытым
     writeJSON(SESSION_KEY, user.login);
   } else {
     const login = normalizeLogin(form.elements.login.value);
@@ -100,7 +136,7 @@ function handleAccount(form) {
       name: form.elements.name.value.trim(),
       login,
       email: form.elements.email.value.trim().toLowerCase(),
-      password: form.elements.password.value,
+      ...(await hashPassword(form.elements.password.value)),
       phone: form.elements.phone.value,
       orders: [],
     });
