@@ -4581,3 +4581,57 @@ html:not(.js) .to-top,
   width: 26px;
   height: 26px;
 }
+
+/* ===== 44. React-каталог: источник данных, пагинация, скидка на странице товара ===== */
+.catalog__source {
+  margin: 0 0 var(--space-md);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--color-accent);
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-xs);
+  margin-top: var(--space-lg);
+}
+
+.pagination__button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.pagination__button:hover:not(:disabled) {
+  border-color: var(--color-accent);
+}
+
+.pagination__button[aria-current="page"] {
+  color: var(--color-bg);
+  background-color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.pagination__button:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.product-detail__discount {
+  margin: 0;
+  font-weight: 700;
+  color: var(--color-gold);
+}
+
+.product-detail__status--unavailable {
+  color: var(--color-muted);
+}
