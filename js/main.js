@@ -35,8 +35,10 @@ if (nav && navToggle) {
 // ===== Уведомления =====
 // notify(текст, { type, title, action, duration }) показывает всплывающее
 // уведомление одного из четырёх типов: success, info, warning, error.
-// Уведомления складываются стопкой (до 4), закрываются сами, по кнопке ×
-// или по Esc; при наведении и фокусе таймер останавливается.
+// Уведомления складываются стопкой (до 3, на телефоне до 2), закрываются сами,
+// по кнопке × или по Esc; при наведении и фокусе таймер останавливается.
+// Опция key объединяет однотипные уведомления: вместо новой карточки
+// обновляется уже открытая (например, «Добавлено в корзину» ×3).
 const TOAST_TITLES = { success: 'Готово', info: 'К сведению', warning: 'Внимание', error: 'Ошибка' };
 const TOAST_ICONS = { success: '✓', info: 'i', warning: '!', error: '×' };
 
@@ -53,7 +55,14 @@ function makeElement(tag, className, text) {
   return element;
 }
 
+const openToasts = new Map(); // key -> { toast, update }
+const toastLimit = () => (window.matchMedia('(min-width: 600px)').matches ? 3 : 2);
+
 function notify(text, options = {}) {
+  // уже есть уведомление с тем же ключом — обновляем его, а не добавляем новое
+  if (options.key && openToasts.has(options.key)) {
+    return openToasts.get(options.key).update(text, options);
+  }
   const type = options.type || 'success';
   const toast = makeElement('div', `toast toast--${type}`);
   // ошибки диктор зачитывает сразу, остальные — когда освободится
@@ -62,7 +71,13 @@ function notify(text, options = {}) {
   const icon = makeElement('span', 'toast__icon', TOAST_ICONS[type]);
   icon.setAttribute('aria-hidden', 'true');
   const body = makeElement('div', 'toast__body');
-  body.append(makeElement('p', 'toast__title', options.title || TOAST_TITLES[type]), makeElement('p', 'toast__text', text));
+  const titleElement = makeElement('p', 'toast__title', options.title || TOAST_TITLES[type]);
+  const textElement = makeElement('p', 'toast__text', text);
+  const countElement = makeElement('span', 'toast__count');
+  countElement.hidden = true;
+  titleElement.append(countElement);
+  body.append(titleElement, textElement);
+  let count = 1;
 
   const closeButton = makeElement('button', 'toast__close', '×');
   closeButton.type = 'button';
@@ -77,6 +92,7 @@ function notify(text, options = {}) {
 
   function close() {
     clearTimeout(timer);
+    if (options.key && openToasts.get(options.key)?.toast === toast) openToasts.delete(options.key);
     toast.classList.add('is-leaving');
     setTimeout(() => toast.remove(), 250);
   }
@@ -104,10 +120,34 @@ function notify(text, options = {}) {
     body.append(actionButton);
   }
 
+  // повтор того же уведомления: новый текст, счётчик ×N, таймер заново
+  function update(newText) {
+    count += 1;
+    textElement.textContent = newText;
+    countElement.textContent = `×${count}`;
+    countElement.hidden = false;
+    clearTimeout(timer);
+    remaining = duration;
+    bar.style.animation = 'none';
+    void bar.offsetWidth; // перезапуск полосы времени
+    bar.style.animation = '';
+    toast.classList.remove('is-bumped');
+    void toast.offsetWidth;
+    toast.classList.add('is-bumped');
+    if (!toast.matches(':hover, :focus-within')) start();
+    return toast;
+  }
+
   toast.append(icon, body, closeButton, bar);
   bar.style.animationDuration = `${duration}ms`;
   toastRegion.append(toast);
-  while (toastRegion.children.length > 4) toastRegion.firstElementChild.remove();
+  if (options.key) openToasts.set(options.key, { toast, update });
+  // старые уведомления уходят, чтобы стопка не закрывала страницу
+  const visible = Array.from(toastRegion.children).filter((item) => !item.classList.contains('is-leaving'));
+  visible.slice(0, Math.max(0, visible.length - toastLimit())).forEach((item) => {
+    item.classList.add('is-leaving');
+    setTimeout(() => item.remove(), 250);
+  });
 
   closeButton.addEventListener('click', close);
   toast.addEventListener('mouseenter', pause);

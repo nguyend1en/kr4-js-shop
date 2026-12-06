@@ -67,7 +67,7 @@ function renderFavList() {
     remove.textContent = 'Убрать из избранного';
     remove.addEventListener('click', () => {
       saveFavs(loadFavs().filter((fav) => fav.id !== item.id));
-      notify(`«${item.name}» удалён из избранного.`, { type: 'info', title: 'Избранное' });
+      notify(`«${item.name}» удалён из избранного.`, { type: 'info', title: 'Избранное', key: 'favorites' });
     });
 
     li.append(img, info, remove);
@@ -97,11 +97,11 @@ document.addEventListener('click', (event) => {
   const { id, name, category, price } = button.closest('[data-id]').dataset;
   if (favs.some((item) => item.id === id)) {
     saveFavs(favs.filter((item) => item.id !== id));
-    notify(`«${name}» удалён из избранного.`, { type: 'info', title: 'Избранное' });
+    notify(`«${name}» удалён из избранного.`, { type: 'info', title: 'Избранное', key: 'favorites' });
   } else {
     favs.push({ id, name, category, price: Number(price) });
     saveFavs(favs);
-    notify(`«${name}» добавлен в избранное.`, { type: 'info', title: 'Избранное' });
+    notify(`«${name}» добавлен в избранное.`, { type: 'info', title: 'Избранное', key: 'favorites' });
   }
 });
 
