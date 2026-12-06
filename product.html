@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="css/responsive.css?v=5">
   <script src="js/data.js?v=5" defer></script>
   <script src="js/main.js?v=5" defer></script>
+  <script src="js/catalog.js?v=5" defer></script>
 </head>
 <body>
   <!-- SVG-спрайт: иконки описаны один раз, ниже они подключаются через <use href="#..."> -->
@@ -250,138 +251,10 @@
 
     <section class="section" aria-labelledby="similar-title">
       <h2 class="section__title" id="similar-title" data-reveal>С этим покупают</h2>
-      <div class="products-grid">
-          <!-- ===== Товар: Raspberry Pi Pico W ===== -->
-          <article
-            class="product-card"
-            data-id="pico-w"
-            data-name="Raspberry Pi Pico W"
-            data-category="Микроконтроллеры"
-            data-price="790"
-            data-reveal>
-            <button class="product-card__fav" type="button" aria-pressed="false">
-              <svg class="product-card__fav-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><use href="#icon-heart"></use></svg>
-              <span class="visually-hidden">В избранное: Raspberry Pi Pico W</span>
-            </button>
-            <picture>
-              <source
-                type="image/webp"
-                srcset="images/products/pico-w-480.webp 480w, images/products/pico-w-960.webp 960w"
-                sizes="(min-width: 1280px) 280px, (min-width: 1024px) 30vw, (min-width: 600px) 45vw, 100vw">
-              <img
-                alt="Raspberry Pi Pico W"
-                class="product-card__image"
-                src="images/products/pico-w-480.jpg"
-                srcset="images/products/pico-w-480.jpg 480w, images/products/pico-w-960.jpg 960w"
-                sizes="(min-width: 1280px) 280px, (min-width: 1024px) 30vw, (min-width: 600px) 45vw, 100vw"
-                width="480"
-                height="320"
-                loading="lazy"
-                decoding="async">
-            </picture>
-            <p class="product-card__category">Микроконтроллеры</p>
-            <h3 class="product-card__title">Raspberry Pi Pico W</h3>
-            <p class="product-card__description">Двухъядерный RP2040 и Wi‑Fi за копейки. Программируется на MicroPython.</p>
-            <ul class="product-card__specs" aria-label="Кратко о товаре">
-              <li class="product-card__spec">RP2040</li>
-              <li class="product-card__spec">Wi‑Fi</li>
-              <li class="product-card__spec">264 КБ</li>
-              <li class="product-card__spec">MicroPython</li>
-            </ul>
-            <p class="product-card__price">790 ₽</p>
-            <div class="product-card__actions">
-              <a class="button button--secondary" href="product.html">Подробнее<span class="visually-hidden"> о товаре «Raspberry Pi Pico W»</span></a>
-              <button class="button button--primary product-card__cart" type="button">В корзину<span class="visually-hidden"> «Raspberry Pi Pico W»</span></button>
-            </div>
-          </article>
-          <!-- ===== Товар: Arduino UNO R4 WiFi ===== -->
-          <article
-            class="product-card product-card--discount"
-            data-id="uno-r4"
-            data-name="Arduino UNO R4 WiFi"
-            data-category="Микроконтроллеры"
-            data-price="3290"
-            data-old-price="3790"
-            data-reveal>
-            <button class="product-card__fav" type="button" aria-pressed="false">
-              <svg class="product-card__fav-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><use href="#icon-heart"></use></svg>
-              <span class="visually-hidden">В избранное: Arduino UNO R4 WiFi</span>
-            </button>
-            <span class="product-card__badge"><span class="visually-hidden">Скидка </span>−13%</span>
-            <picture>
-              <source
-                type="image/webp"
-                srcset="images/products/uno-r4-480.webp 480w, images/products/uno-r4-960.webp 960w"
-                sizes="(min-width: 1280px) 280px, (min-width: 1024px) 30vw, (min-width: 600px) 45vw, 100vw">
-              <img
-                alt="Arduino UNO R4 WiFi"
-                class="product-card__image"
-                src="images/products/uno-r4-480.jpg"
-                srcset="images/products/uno-r4-480.jpg 480w, images/products/uno-r4-960.jpg 960w"
-                sizes="(min-width: 1280px) 280px, (min-width: 1024px) 30vw, (min-width: 600px) 45vw, 100vw"
-                width="480"
-                height="320"
-                loading="lazy"
-                decoding="async">
-            </picture>
-            <p class="product-card__category">Микроконтроллеры</p>
-            <h3 class="product-card__title">Arduino UNO R4 WiFi</h3>
-            <p class="product-card__description">Классический форм-фактор UNO, 32-битный RA4M1, Wi‑Fi и матрица 12×8.</p>
-            <ul class="product-card__specs" aria-label="Кратко о товаре">
-              <li class="product-card__spec">RA4M1 48 МГц</li>
-              <li class="product-card__spec">Wi‑Fi</li>
-              <li class="product-card__spec">5 В логика</li>
-              <li class="product-card__spec">USB‑C</li>
-            </ul>
-            <p class="product-card__price">3 290 ₽ <s class="product-card__old-price"><span class="visually-hidden">Старая цена: </span>3 790 ₽</s></p>
-            <div class="product-card__actions">
-              <a class="button button--secondary" href="product.html">Подробнее<span class="visually-hidden"> о товаре «Arduino UNO R4 WiFi»</span></a>
-              <button class="button button--primary product-card__cart" type="button">В корзину<span class="visually-hidden"> «Arduino UNO R4 WiFi»</span></button>
-            </div>
-          </article>
-          <!-- ===== Товар: Датчик BME280 ===== -->
-          <article
-            class="product-card"
-            data-id="bme280"
-            data-name="Датчик BME280"
-            data-category="Датчики и дисплеи"
-            data-price="390"
-            data-reveal>
-            <button class="product-card__fav" type="button" aria-pressed="false">
-              <svg class="product-card__fav-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><use href="#icon-heart"></use></svg>
-              <span class="visually-hidden">В избранное: Датчик BME280</span>
-            </button>
-            <picture>
-              <source
-                type="image/webp"
-                srcset="images/products/bme280-480.webp 480w, images/products/bme280-960.webp 960w"
-                sizes="(min-width: 1280px) 280px, (min-width: 1024px) 30vw, (min-width: 600px) 45vw, 100vw">
-              <img
-                alt="Датчик BME280"
-                class="product-card__image"
-                src="images/products/bme280-480.jpg"
-                srcset="images/products/bme280-480.jpg 480w, images/products/bme280-960.jpg 960w"
-                sizes="(min-width: 1280px) 280px, (min-width: 1024px) 30vw, (min-width: 600px) 45vw, 100vw"
-                width="480"
-                height="320"
-                loading="lazy"
-                decoding="async">
-            </picture>
-            <p class="product-card__category">Датчики и дисплеи</p>
-            <h3 class="product-card__title">Датчик BME280</h3>
-            <p class="product-card__description">Температура, влажность и давление в одном модуле. Подключение по I²C или SPI.</p>
-            <ul class="product-card__specs" aria-label="Кратко о товаре">
-              <li class="product-card__spec">T / RH / P</li>
-              <li class="product-card__spec">I²C · SPI</li>
-              <li class="product-card__spec">3,3 В</li>
-            </ul>
-            <p class="product-card__price">390 ₽</p>
-            <div class="product-card__actions">
-              <a class="button button--secondary" href="product.html">Подробнее<span class="visually-hidden"> о товаре «Датчик BME280»</span></a>
-              <button class="button button--primary product-card__cart" type="button">В корзину<span class="visually-hidden"> «Датчик BME280»</span></button>
-            </div>
-          </article>
+      <div class="products-grid" data-products="pico-w,uno-r4,bme280">
+        <!-- карточки создаёт js/catalog.js -->
       </div>
+      <noscript><p class="cart__note">Список товаров формируется JavaScript.</p></noscript>
     </section>
   </main>
 

@@ -468,16 +468,18 @@ function addToCart(cart, data) {
   }
 }
 
-// кнопки «В корзину» в карточках и на странице товара
-document.querySelectorAll('.product-card__cart, .product-detail__cart').forEach((button) => {
-  button.addEventListener('click', () => {
-    // данные товара записаны один раз — на карточке <article data-id data-name ...>
-    const product = button.closest('[data-id]').dataset;
-    const cart = loadCart();
-    addToCart(cart, product);
-    saveCart(cart);
-    notifyAdded(`«${product.name}» в корзине. Товаров: ${cartQuantity(cart)}.`, cart);
-  });
+// кнопки «В корзину» в карточках и на странице товара.
+// Карточки создаются JavaScript-ом, поэтому используется делегирование событий:
+// один обработчик на document ловит клики по всем кнопкам, даже появившимся позже.
+document.addEventListener('click', (event) => {
+  const button = event.target.closest('.product-card__cart, .product-detail__cart');
+  if (!button || button.disabled) return;
+  // данные товара записаны один раз — на карточке <article data-id data-name ...>
+  const item = button.closest('[data-id]').dataset;
+  const cart = loadCart();
+  addToCart(cart, item);
+  saveCart(cart);
+  notifyAdded(`«${item.name}» в корзине. Товаров: ${cartQuantity(cart)}.`, cart);
 });
 
 // готовые наборы: одна кнопка добавляет все детали набора
@@ -1208,19 +1210,20 @@ function updateFavs() {
   renderFavList();
 }
 
-document.querySelectorAll('.product-card__fav').forEach((button) => {
-  button.addEventListener('click', () => {
-    const favs = loadFavs();
-    const { id, name, category, price } = button.closest('[data-id]').dataset;
-    if (favs.some((item) => item.id === id)) {
-      saveFavs(favs.filter((item) => item.id !== id));
-      notify(`«${name}» удалён из избранного.`, { type: 'info', title: 'Избранное' });
-    } else {
-      favs.push({ id, name, category, price: Number(price) });
-      saveFavs(favs);
-      notify(`«${name}» добавлен в избранное.`, { type: 'info', title: 'Избранное' });
-    }
-  });
+// сердечко на карточке — тоже через делегирование событий
+document.addEventListener('click', (event) => {
+  const button = event.target.closest('.product-card__fav');
+  if (!button) return;
+  const favs = loadFavs();
+  const { id, name, category, price } = button.closest('[data-id]').dataset;
+  if (favs.some((item) => item.id === id)) {
+    saveFavs(favs.filter((item) => item.id !== id));
+    notify(`«${name}» удалён из избранного.`, { type: 'info', title: 'Избранное' });
+  } else {
+    favs.push({ id, name, category, price: Number(price) });
+    saveFavs(favs);
+    notify(`«${name}» добавлен в избранное.`, { type: 'info', title: 'Избранное' });
+  }
 });
 
 if (favFilter) {

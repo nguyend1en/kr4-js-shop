@@ -4275,3 +4275,18 @@ html:not(.js) .to-top,
   border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
 }
+
+/* ===== 39. Рейтинг в карточке товара (КР №4) ===== */
+.product-card__rating {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 var(--space-sm) var(--space-sm);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+
+.product-card__star {
+  color: var(--color-gold);
+}
