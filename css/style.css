@@ -4228,3 +4228,50 @@ html:not(.js) .to-top,
   margin-bottom: var(--space-md);
   font-size: 1rem;
 }
+
+/* ===== 38. Практическая работа №15: блок «Проверка JavaScript» ===== */
+.js-check {
+  margin-top: var(--space-2xl);
+  padding: var(--space-lg) var(--space-md);
+  background-color: var(--color-surface);
+  border: 1px dashed var(--color-line-strong);
+  border-radius: var(--radius-lg);
+}
+
+.js-message {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin: 0 0 var(--space-md);
+  font-weight: 700;
+  color: var(--color-gold);
+}
+
+/* после успешного запуска JavaScript добавляет класс is-ok */
+.js-message.is-ok {
+  color: var(--color-success);
+}
+
+.js-message::before {
+  content: "";
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  background-color: currentColor;
+  border-radius: 50%;
+  box-shadow: 0 0 8px currentColor;
+}
+
+.product-output {
+  margin: 0;
+  padding: var(--space-md);
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  color: #f9fafb;
+  background-color: #04060a;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+}
