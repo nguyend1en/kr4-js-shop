@@ -297,7 +297,9 @@ if (!reduceMotion) {
 // 4. «Монитор порта»: строки печатаются по одной букве. Без JS текст виден сразу.
 const terminalLines = document.querySelectorAll('.terminal__line');
 if (terminalLines.length && !reduceMotion) {
-  const texts = Array.from(terminalLines, (line) => line.innerHTML);
+  // сохраняем исходные узлы строк (с подсветкой «OK») — без innerHTML
+  const originals = Array.from(terminalLines, (line) => Array.from(line.childNodes, (node) => node.cloneNode(true)));
+  const texts = Array.from(terminalLines, (line) => line.textContent);
   terminalLines.forEach((line) => {
     line.textContent = '';
   });
@@ -308,9 +310,7 @@ if (terminalLines.length && !reduceMotion) {
   function typeLine() {
     if (lineIndex >= texts.length) return;
     const line = terminalLines[lineIndex];
-    const holder = document.createElement('div');
-    holder.innerHTML = texts[lineIndex];
-    const plain = holder.textContent;
+    const plain = texts[lineIndex];
     let charIndex = 0;
     const timer = setInterval(() => {
       charIndex += 1;
@@ -318,8 +318,7 @@ if (terminalLines.length && !reduceMotion) {
       line.append(cursor);
       if (charIndex >= plain.length) {
         clearInterval(timer);
-        line.innerHTML = texts[lineIndex]; // возвращаем подсветку «OK»
-        line.append(cursor);
+        line.replaceChildren(...originals[lineIndex], cursor); // возвращаем подсветку «OK»
         lineIndex += 1;
         setTimeout(typeLine, 350);
       }
