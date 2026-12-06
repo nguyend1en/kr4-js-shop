@@ -11,10 +11,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Manrope:wght@400;500;600;700;800&amp;family=Unbounded:wght@600;700&amp;display=swap">
-  <link rel="stylesheet" href="css/style.css?v=5">
-  <link rel="stylesheet" href="css/responsive.css?v=5">
-  <script src="js/data.js?v=5" defer></script>
-  <script src="js/main.js?v=5" defer></script>
+  <link rel="stylesheet" href="css/style.css?v=6">
+  <link rel="stylesheet" href="css/responsive.css?v=6">
+  <script src="js/data.js?v=6" defer></script>
+  <script src="js/main.js?v=6" defer></script>
+  <script src="js/cart.js?v=6" defer></script>
+  <script src="js/favorites.js?v=6" defer></script>
+  <script src="js/catalog.js?v=6" defer></script>
+  <script src="js/account.js?v=6" defer></script>
+  <script src="js/modal.js?v=6" defer></script>
+  <script src="js/validation.js?v=6" defer></script>
 </head>
 <body>
   <!-- SVG-спрайт: иконки описаны один раз, ниже они подключаются через <use href="#..."> -->
@@ -76,7 +82,7 @@
     <div class="catalog-layout">
       <aside class="catalog-filters" aria-labelledby="filters-title">
         <h2 class="catalog-filters__title" id="filters-title">Фильтры</h2>
-        <form class="catalog-filters__form" action="#" method="get">
+        <form class="catalog-filters__form" id="catalog-filters" action="#" method="get">
           <fieldset class="catalog-filters__group">
             <legend class="catalog-filters__legend">Категория</legend>
             <label class="catalog-filters__option"><input class="catalog-filters__radio" type="radio" name="category" value="all" checked> Все товары</label>
@@ -92,373 +98,57 @@
             <label class="catalog-filters__option"><input class="catalog-filters__radio" type="radio" name="price" value="5000"> до 5 000 ₽</label>
           </fieldset>
           <fieldset class="catalog-filters__group">
-            <legend class="catalog-filters__legend">Связь</legend>
+            <legend class="catalog-filters__legend">Связь и наличие</legend>
             <label class="catalog-filters__option"><input class="catalog-filters__checkbox" type="checkbox" name="wifi"> Wi‑Fi</label>
             <label class="catalog-filters__option"><input class="catalog-filters__checkbox" type="checkbox" name="ble"> Bluetooth</label>
-            <label class="catalog-filters__option"><input class="catalog-filters__checkbox" type="checkbox" name="in-stock" checked> Только в наличии</label>
+            <label class="catalog-filters__option"><input class="catalog-filters__checkbox" type="checkbox" name="inStock"> Только в наличии</label>
           </fieldset>
-          <button class="button button--primary" type="submit" disabled aria-describedby="filters-note">Применить</button>
-          <p class="catalog-filters__note" id="filters-note">Фильтры представлены статической разметкой и заработают в КР №4.</p>
+          <button class="button button--secondary catalog-filters__reset" type="reset">Сбросить фильтры</button>
+          <p class="catalog-filters__note">Список обновляется сразу — кнопка «Применить» не нужна.</p>
         </form>
       </aside>
 
       <section class="catalog" aria-labelledby="catalog-title">
+        <div class="catalog__search">
+          <label class="visually-hidden" for="catalog-search">Поиск по названию товара</label>
+          <input class="order-form__input catalog__search-input" id="catalog-search" type="search" placeholder="Поиск: ESP32, Raspberry, датчик…" autocomplete="off">
+          <label class="catalog__sort-label" for="catalog-sort">Сортировка</label>
+          <select class="order-form__select catalog__sort" id="catalog-sort">
+            <option value="default">По умолчанию</option>
+            <option value="price-asc">Сначала дешевле</option>
+            <option value="price-desc">Сначала дороже</option>
+            <option value="title-asc">По названию А–Я</option>
+            <option value="rating-desc">По рейтингу</option>
+          </select>
+        </div>
         <div class="catalog__toolbar">
           <h2 class="catalog__title" id="catalog-title">Все товары</h2>
-          <p class="catalog__count" aria-live="polite">Найдено: 8 товаров</p>
+          <p class="catalog__count" id="catalog-count" aria-live="polite">Найдено: 8 товаров</p>
           <button class="catalog__fav-filter" type="button" aria-pressed="false" aria-controls="catalog-grid">
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><use href="#icon-heart"></use></svg>
             Только избранное <span class="catalog__fav-count fav-count">0</span>
           </button>
         </div>
-        <p class="catalog__empty" hidden>В избранном пока пусто. Нажмите на сердечко у товара, чтобы сохранить его.</p>
-        <div class="products-grid" id="catalog-grid">
-          <!-- ===== Товар: ESP32-DevKitC V4 ===== -->
-          <article
-            class="product-card product-card--hit"
-            data-id="esp32"
-            data-name="ESP32-DevKitC V4"
-            data-category="Микроконтроллеры"
-            data-price="890"
-            data-reveal>
-            <button class="product-card__fav" type="button" aria-pressed="false">
-              <svg class="product-card__fav-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><use href="#icon-heart"></use></svg>
-              <span class="visually-hidden">В избранное: ESP32-DevKitC V4</span>
-            </button>
-            <span class="product-card__badge product-card__badge--hit">Хит</span>
-            <picture>
-              <source
-                type="image/webp"
-                srcset="images/products/esp32-480.webp 480w, images/products/esp32-960.webp 960w"
-                sizes="(min-width: 1280px) 280px, (min-width: 1024px) 30vw, (min-width: 600px) 45vw, 100vw">
-              <img
-                alt="ESP32-DevKitC V4"
-                class="product-card__image"
-                src="images/products/esp32-480.jpg"
-                srcset="images/products/esp32-480.jpg 480w, images/products/esp32-960.jpg 960w"
-                sizes="(min-width: 1280px) 280px, (min-width: 1024px) 30vw, (min-width: 600px) 45vw, 100vw"
-                width="480"
-                height="320"
-                decoding="async">
-            </picture>
-            <p class="product-card__category">Микроконтроллеры</p>
-            <h3 class="product-card__title">ESP32-DevKitC V4</h3>
-            <p class="product-card__description">Плата на модуле ESP32-WROOM-32E: Wi‑Fi и Bluetooth для умного дома и IoT.</p>
-            <ul class="product-card__specs" aria-label="Кратко о товаре">
-              <li class="product-card__spec">Wi‑Fi</li>
-              <li class="product-card__spec">BLE 4.2</li>
-              <li class="product-card__spec">2×240 МГц</li>
-              <li class="product-card__spec">4 МБ Flash</li>
-            </ul>
-            <p class="product-card__price">890 ₽</p>
-            <div class="product-card__actions">
-              <a class="button button--secondary" href="product.html">Подробнее<span class="visually-hidden"> о товаре «ESP32-DevKitC V4»</span></a>
-              <button class="button button--primary product-card__cart" type="button">В корзину<span class="visually-hidden"> «ESP32-DevKitC V4»</span></button>
-            </div>
-          </article>
-          <!-- ===== Товар: Raspberry Pi 5, 4 ГБ ===== -->
-          <article
-            class="product-card product-card--new"
-            data-id="rpi5"
-            data-name="Raspberry Pi 5, 4 ГБ"
-            data-category="Raspberry Pi"
-            data-price="8490"
-            data-reveal>
-            <button class="product-card__fav" type="button" aria-pressed="false">
-              <svg class="product-card__fav-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><use href="#icon-heart"></use></svg>
-              <span class="visually-hidden">В избранное: Raspberry Pi 5, 4 ГБ</span>
-            </button>
-            <span class="product-card__badge product-card__badge--new">Новинка</span>
-            <picture>
-              <source
-                type="image/webp"
-                srcset="images/products/rpi5-480.webp 480w, images/products/rpi5-960.webp 960w"
-                sizes="(min-width: 1280px) 280px, (min-width: 1024px) 30vw, (min-width: 600px) 45vw, 100vw">
-              <img
-                alt="Raspberry Pi 5, 4 ГБ"
-                class="product-card__image"
-                src="images/products/rpi5-480.jpg"
-                srcset="images/products/rpi5-480.jpg 480w, images/products/rpi5-960.jpg 960w"
-                sizes="(min-width: 1280px) 280px, (min-width: 1024px) 30vw, (min-width: 600px) 45vw, 100vw"
-                width="480"
-                height="320"
-                decoding="async">
-            </picture>
-            <p class="product-card__category">Raspberry Pi</p>
-            <h3 class="product-card__title">Raspberry Pi 5, 4 ГБ</h3>
-            <p class="product-card__description">Одноплатный компьютер: 4 ядра 2,4 ГГц, два монитора 4K, PCIe для NVMe.</p>
-            <ul class="product-card__specs" aria-label="Кратко о товаре">
-              <li class="product-card__spec">4 ГБ ОЗУ</li>
-              <li class="product-card__spec">4×2,4 ГГц</li>
-              <li class="product-card__spec">2×4K</li>
-              <li class="product-card__spec">PCIe 2.0</li>
-            </ul>
-            <p class="product-card__price">8 490 ₽</p>
-            <div class="product-card__actions">
-              <a class="button button--secondary" href="product.html">Подробнее<span class="visually-hidden"> о товаре «Raspberry Pi 5, 4 ГБ»</span></a>
-              <button class="button button--primary product-card__cart" type="button">В корзину<span class="visually-hidden"> «Raspberry Pi 5, 4 ГБ»</span></button>
-            </div>
-          </article>
-          <!-- ===== Товар: Arduino UNO R4 WiFi ===== -->
-          <article
-            class="product-card product-card--discount"
-            data-id="uno-r4"
-            data-name="Arduino UNO R4 WiFi"
-            data-category="Микроконтроллеры"
-            data-price="3290"
-            data-old-price="3790"
-            data-reveal>
-            <button class="product-card__fav" type="button" aria-pressed="false">
-              <svg class="product-card__fav-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><use href="#icon-heart"></use></svg>
-              <span class="visually-hidden">В избранное: Arduino UNO R4 WiFi</span>
-            </button>
-            <span class="product-card__badge"><span class="visually-hidden">Скидка </span>−13%</span>
-            <picture>
-              <source
-                type="image/webp"
-                srcset="images/products/uno-r4-480.webp 480w, images/products/uno-r4-960.webp 960w"
-                sizes="(min-width: 1280px) 280px, (min-width: 1024px) 30vw, (min-width: 600px) 45vw, 100vw">
-              <img
-                alt="Arduino UNO R4 WiFi"
-                class="product-card__image"
-                src="images/products/uno-r4-480.jpg"
-                srcset="images/products/uno-r4-480.jpg 480w, images/products/uno-r4-960.jpg 960w"
-                sizes="(min-width: 1280px) 280px, (min-width: 1024px) 30vw, (min-width: 600px) 45vw, 100vw"
-                width="480"
-                height="320"
-                decoding="async">
-            </picture>
-            <p class="product-card__category">Микроконтроллеры</p>
-            <h3 class="product-card__title">Arduino UNO R4 WiFi</h3>
-            <p class="product-card__description">Классический форм-фактор UNO, 32-битный RA4M1, Wi‑Fi и матрица 12×8.</p>
-            <ul class="product-card__specs" aria-label="Кратко о товаре">
-              <li class="product-card__spec">RA4M1 48 МГц</li>
-              <li class="product-card__spec">Wi‑Fi</li>
-              <li class="product-card__spec">5 В логика</li>
-              <li class="product-card__spec">USB‑C</li>
-            </ul>
-            <p class="product-card__price">3 290 ₽ <s class="product-card__old-price"><span class="visually-hidden">Старая цена: </span>3 790 ₽</s></p>
-            <div class="product-card__actions">
-              <a class="button button--secondary" href="product.html">Подробнее<span class="visually-hidden"> о товаре «Arduino UNO R4 WiFi»</span></a>
-              <button class="button button--primary product-card__cart" type="button">В корзину<span class="visually-hidden"> «Arduino UNO R4 WiFi»</span></button>
-            </div>
-          </article>
-          <!-- ===== Товар: Raspberry Pi Pico W ===== -->
-          <article
-            class="product-card"
-            data-id="pico-w"
-            data-name="Raspberry Pi Pico W"
-            data-category="Микроконтроллеры"
-            data-price="790"
-            data-reveal>
-            <button class="product-card__fav" type="button" aria-pressed="false">
-              <svg class="product-card__fav-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><use href="#icon-heart"></use></svg>
-              <span class="visually-hidden">В избранное: Raspberry Pi Pico W</span>
-            </button>
-            <picture>
-              <source
-                type="image/webp"
-                srcset="images/products/pico-w-480.webp 480w, images/products/pico-w-960.webp 960w"
-                sizes="(min-width: 1280px) 280px, (min-width: 1024px) 30vw, (min-width: 600px) 45vw, 100vw">
-              <img
-                alt="Raspberry Pi Pico W"
-                class="product-card__image"
-                src="images/products/pico-w-480.jpg"
-                srcset="images/products/pico-w-480.jpg 480w, images/products/pico-w-960.jpg 960w"
-                sizes="(min-width: 1280px) 280px, (min-width: 1024px) 30vw, (min-width: 600px) 45vw, 100vw"
-                width="480"
-                height="320"
-                loading="lazy"
-                decoding="async">
-            </picture>
-            <p class="product-card__category">Микроконтроллеры</p>
-            <h3 class="product-card__title">Raspberry Pi Pico W</h3>
-            <p class="product-card__description">Двухъядерный RP2040 и Wi‑Fi за копейки. Программируется на MicroPython.</p>
-            <ul class="product-card__specs" aria-label="Кратко о товаре">
-              <li class="product-card__spec">RP2040</li>
-              <li class="product-card__spec">Wi‑Fi</li>
-              <li class="product-card__spec">264 КБ</li>
-              <li class="product-card__spec">MicroPython</li>
-            </ul>
-            <p class="product-card__price">790 ₽</p>
-            <div class="product-card__actions">
-              <a class="button button--secondary" href="product.html">Подробнее<span class="visually-hidden"> о товаре «Raspberry Pi Pico W»</span></a>
-              <button class="button button--primary product-card__cart" type="button">В корзину<span class="visually-hidden"> «Raspberry Pi Pico W»</span></button>
-            </div>
-          </article>
-          <!-- ===== Товар: Датчик BME280 ===== -->
-          <article
-            class="product-card"
-            data-id="bme280"
-            data-name="Датчик BME280"
-            data-category="Датчики и дисплеи"
-            data-price="390"
-            data-reveal>
-            <button class="product-card__fav" type="button" aria-pressed="false">
-              <svg class="product-card__fav-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><use href="#icon-heart"></use></svg>
-              <span class="visually-hidden">В избранное: Датчик BME280</span>
-            </button>
-            <picture>
-              <source
-                type="image/webp"
-                srcset="images/products/bme280-480.webp 480w, images/products/bme280-960.webp 960w"
-                sizes="(min-width: 1280px) 280px, (min-width: 1024px) 30vw, (min-width: 600px) 45vw, 100vw">
-              <img
-                alt="Датчик BME280"
-                class="product-card__image"
-                src="images/products/bme280-480.jpg"
-                srcset="images/products/bme280-480.jpg 480w, images/products/bme280-960.jpg 960w"
-                sizes="(min-width: 1280px) 280px, (min-width: 1024px) 30vw, (min-width: 600px) 45vw, 100vw"
-                width="480"
-                height="320"
-                loading="lazy"
-                decoding="async">
-            </picture>
-            <p class="product-card__category">Датчики и дисплеи</p>
-            <h3 class="product-card__title">Датчик BME280</h3>
-            <p class="product-card__description">Температура, влажность и давление в одном модуле. Подключение по I²C или SPI.</p>
-            <ul class="product-card__specs" aria-label="Кратко о товаре">
-              <li class="product-card__spec">T / RH / P</li>
-              <li class="product-card__spec">I²C · SPI</li>
-              <li class="product-card__spec">3,3 В</li>
-            </ul>
-            <p class="product-card__price">390 ₽</p>
-            <div class="product-card__actions">
-              <a class="button button--secondary" href="product.html">Подробнее<span class="visually-hidden"> о товаре «Датчик BME280»</span></a>
-              <button class="button button--primary product-card__cart" type="button">В корзину<span class="visually-hidden"> «Датчик BME280»</span></button>
-            </div>
-          </article>
-          <!-- ===== Товар: OLED-дисплей 0,96" SSD1306 ===== -->
-          <article
-            class="product-card product-card--discount"
-            data-id="oled"
-            data-name="OLED-дисплей 0,96&quot; SSD1306"
-            data-category="Датчики и дисплеи"
-            data-price="290"
-            data-old-price="350"
-            data-reveal>
-            <button class="product-card__fav" type="button" aria-pressed="false">
-              <svg class="product-card__fav-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><use href="#icon-heart"></use></svg>
-              <span class="visually-hidden">В избранное: OLED-дисплей 0,96&quot; SSD1306</span>
-            </button>
-            <span class="product-card__badge"><span class="visually-hidden">Скидка </span>−17%</span>
-            <picture>
-              <source
-                type="image/webp"
-                srcset="images/products/oled-480.webp 480w, images/products/oled-960.webp 960w"
-                sizes="(min-width: 1280px) 280px, (min-width: 1024px) 30vw, (min-width: 600px) 45vw, 100vw">
-              <img
-                alt="OLED-дисплей 0,96&quot; SSD1306"
-                class="product-card__image"
-                src="images/products/oled-480.jpg"
-                srcset="images/products/oled-480.jpg 480w, images/products/oled-960.jpg 960w"
-                sizes="(min-width: 1280px) 280px, (min-width: 1024px) 30vw, (min-width: 600px) 45vw, 100vw"
-                width="480"
-                height="320"
-                loading="lazy"
-                decoding="async">
-            </picture>
-            <p class="product-card__category">Датчики и дисплеи</p>
-            <h3 class="product-card__title">OLED-дисплей 0,96" SSD1306</h3>
-            <p class="product-card__description">Контрастный монохромный экран 128×64 для показаний датчиков и меню.</p>
-            <ul class="product-card__specs" aria-label="Кратко о товаре">
-              <li class="product-card__spec">128×64</li>
-              <li class="product-card__spec">I²C</li>
-              <li class="product-card__spec">SSD1306</li>
-            </ul>
-            <p class="product-card__price">290 ₽ <s class="product-card__old-price"><span class="visually-hidden">Старая цена: </span>350 ₽</s></p>
-            <div class="product-card__actions">
-              <a class="button button--secondary" href="product.html">Подробнее<span class="visually-hidden"> о товаре «OLED-дисплей 0,96&quot; SSD1306»</span></a>
-              <button class="button button--primary product-card__cart" type="button">В корзину<span class="visually-hidden"> «OLED-дисплей 0,96&quot; SSD1306»</span></button>
-            </div>
-          </article>
-          <!-- ===== Товар: Стартовый набор с макетной платой ===== -->
-          <article
-            class="product-card product-card--new"
-            data-id="starter-kit"
-            data-name="Стартовый набор с макетной платой"
-            data-category="Наборы"
-            data-price="1290"
-            data-reveal>
-            <button class="product-card__fav" type="button" aria-pressed="false">
-              <svg class="product-card__fav-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><use href="#icon-heart"></use></svg>
-              <span class="visually-hidden">В избранное: Стартовый набор с макетной платой</span>
-            </button>
-            <span class="product-card__badge product-card__badge--new">Новинка</span>
-            <picture>
-              <source
-                type="image/webp"
-                srcset="images/products/starter-kit-480.webp 480w, images/products/starter-kit-960.webp 960w"
-                sizes="(min-width: 1280px) 280px, (min-width: 1024px) 30vw, (min-width: 600px) 45vw, 100vw">
-              <img
-                alt="Стартовый набор с макетной платой"
-                class="product-card__image"
-                src="images/products/starter-kit-480.jpg"
-                srcset="images/products/starter-kit-480.jpg 480w, images/products/starter-kit-960.jpg 960w"
-                sizes="(min-width: 1280px) 280px, (min-width: 1024px) 30vw, (min-width: 600px) 45vw, 100vw"
-                width="480"
-                height="320"
-                loading="lazy"
-                decoding="async">
-            </picture>
-            <p class="product-card__category">Наборы</p>
-            <h3 class="product-card__title">Стартовый набор с макетной платой</h3>
-            <p class="product-card__description">Макетная плата на 830 точек, 65 перемычек, светодиоды, резисторы и кнопки.</p>
-            <ul class="product-card__specs" aria-label="Кратко о товаре">
-              <li class="product-card__spec">830 точек</li>
-              <li class="product-card__spec">65 проводов</li>
-              <li class="product-card__spec">120 деталей</li>
-            </ul>
-            <p class="product-card__price">1 290 ₽</p>
-            <div class="product-card__actions">
-              <a class="button button--secondary" href="product.html">Подробнее<span class="visually-hidden"> о товаре «Стартовый набор с макетной платой»</span></a>
-              <button class="button button--primary product-card__cart" type="button">В корзину<span class="visually-hidden"> «Стартовый набор с макетной платой»</span></button>
-            </div>
-          </article>
-          <!-- ===== Товар: Raspberry Pi Camera Module 3 ===== -->
-          <article
-            class="product-card product-card--unavailable"
-            data-id="cam3"
-            data-name="Raspberry Pi Camera Module 3"
-            data-category="Raspberry Pi"
-            data-price="3190"
-            data-reveal>
-            <button class="product-card__fav" type="button" aria-pressed="false">
-              <svg class="product-card__fav-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><use href="#icon-heart"></use></svg>
-              <span class="visually-hidden">В избранное: Raspberry Pi Camera Module 3</span>
-            </button>
-            <span class="product-card__badge product-card__badge--muted">Нет в наличии</span>
-            <picture>
-              <source
-                type="image/webp"
-                srcset="images/products/cam3-480.webp 480w, images/products/cam3-960.webp 960w"
-                sizes="(min-width: 1280px) 280px, (min-width: 1024px) 30vw, (min-width: 600px) 45vw, 100vw">
-              <img
-                alt="Raspberry Pi Camera Module 3"
-                class="product-card__image"
-                src="images/products/cam3-480.jpg"
-                srcset="images/products/cam3-480.jpg 480w, images/products/cam3-960.jpg 960w"
-                sizes="(min-width: 1280px) 280px, (min-width: 1024px) 30vw, (min-width: 600px) 45vw, 100vw"
-                width="480"
-                height="320"
-                loading="lazy"
-                decoding="async">
-            </picture>
-            <p class="product-card__category">Raspberry Pi</p>
-            <h3 class="product-card__title">Raspberry Pi Camera Module 3</h3>
-            <p class="product-card__description">Камера 12 Мп с автофокусом и HDR для Raspberry Pi: видеонаблюдение и CV.</p>
-            <ul class="product-card__specs" aria-label="Кратко о товаре">
-              <li class="product-card__spec">12 Мп</li>
-              <li class="product-card__spec">автофокус</li>
-              <li class="product-card__spec">HDR</li>
-            </ul>
-            <p class="product-card__price">3 190 ₽</p>
-            <div class="product-card__actions">
-              <a class="button button--secondary" href="product.html">Подробнее<span class="visually-hidden"> о товаре «Raspberry Pi Camera Module 3»</span></a>
-              <button class="button button--primary product-card__cart" type="button" disabled>Нет в наличии</button>
-            </div>
-          </article>
+        <!-- пустое состояние: показывается, когда ничего не найдено -->
+        <div class="catalog-empty" id="catalog-empty" hidden>
+          <p class="catalog-empty__icon" aria-hidden="true">∅</p>
+          <h3 class="catalog-empty__title">Ничего не найдено</h3>
+          <p class="catalog-empty__text" id="catalog-empty-text">Попробуйте изменить запрос или сбросить фильтры.</p>
+          <div class="catalog-empty__actions">
+            <button class="button button--primary" id="catalog-empty-reset" type="button">Сбросить фильтры</button>
+          </div>
+          <p class="catalog-empty__hint">Часто ищут:</p>
+          <ul class="catalog-empty__chips" id="catalog-empty-chips">
+            <li><button class="catalog-empty__chip" type="button" data-query="ESP32">ESP32</button></li>
+            <li><button class="catalog-empty__chip" type="button" data-query="Raspberry">Raspberry</button></li>
+            <li><button class="catalog-empty__chip" type="button" data-query="Датчик">Датчик</button></li>
+            <li><button class="catalog-empty__chip" type="button" data-query="Arduino">Arduino</button></li>
+          </ul>
         </div>
+        <div class="products-grid" id="catalog-grid">
+          <!-- карточки создаёт js/catalog.js из массива products -->
+        </div>
+        <noscript><p class="cart__note">Список товаров формируется JavaScript.</p></noscript>
       </section>
     </div>
     <!-- Практическая работа №15: учебный блок проверки JavaScript -->
@@ -493,9 +183,9 @@
       <nav class="site-footer__col" aria-labelledby="footer-catalog-title">
         <h2 class="site-footer__title" id="footer-catalog-title">Каталог</h2>
         <ul class="site-footer__list">
-          <li><a class="site-footer__link" href="catalog.html">Микроконтроллеры</a></li>
-          <li><a class="site-footer__link" href="catalog.html">Raspberry Pi</a></li>
-          <li><a class="site-footer__link" href="catalog.html">Датчики и дисплеи</a></li>
+          <li><a class="site-footer__link" href="catalog.html?category=mcu">Микроконтроллеры</a></li>
+          <li><a class="site-footer__link" href="catalog.html?category=sbc">Raspberry Pi</a></li>
+          <li><a class="site-footer__link" href="catalog.html?category=sensors">Датчики и дисплеи</a></li>
           <li><a class="site-footer__link" href="index.html#kits">Готовые наборы</a></li>
         </ul>
       </nav>

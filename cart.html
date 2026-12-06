@@ -11,10 +11,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Manrope:wght@400;500;600;700;800&amp;family=Unbounded:wght@600;700&amp;display=swap">
-  <link rel="stylesheet" href="css/style.css?v=5">
-  <link rel="stylesheet" href="css/responsive.css?v=5">
-  <script src="js/data.js?v=5" defer></script>
-  <script src="js/main.js?v=5" defer></script>
+  <link rel="stylesheet" href="css/style.css?v=6">
+  <link rel="stylesheet" href="css/responsive.css?v=6">
+  <script src="js/data.js?v=6" defer></script>
+  <script src="js/main.js?v=6" defer></script>
+  <script src="js/cart.js?v=6" defer></script>
+  <script src="js/favorites.js?v=6" defer></script>
+  <script src="js/catalog.js?v=6" defer></script>
+  <script src="js/account.js?v=6" defer></script>
+  <script src="js/modal.js?v=6" defer></script>
+  <script src="js/validation.js?v=6" defer></script>
 </head>
 <body>
   <!-- SVG-спрайт: иконки описаны один раз, ниже они подключаются через <use href="#..."> -->
@@ -159,9 +165,9 @@
       <nav class="site-footer__col" aria-labelledby="footer-catalog-title">
         <h2 class="site-footer__title" id="footer-catalog-title">Каталог</h2>
         <ul class="site-footer__list">
-          <li><a class="site-footer__link" href="catalog.html">Микроконтроллеры</a></li>
-          <li><a class="site-footer__link" href="catalog.html">Raspberry Pi</a></li>
-          <li><a class="site-footer__link" href="catalog.html">Датчики и дисплеи</a></li>
+          <li><a class="site-footer__link" href="catalog.html?category=mcu">Микроконтроллеры</a></li>
+          <li><a class="site-footer__link" href="catalog.html?category=sbc">Raspberry Pi</a></li>
+          <li><a class="site-footer__link" href="catalog.html?category=sensors">Датчики и дисплеи</a></li>
           <li><a class="site-footer__link" href="index.html#kits">Готовые наборы</a></li>
         </ul>
       </nav>
