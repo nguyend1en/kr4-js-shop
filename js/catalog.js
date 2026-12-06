@@ -140,8 +140,171 @@ document.querySelectorAll('.products-grid[data-products]').forEach((grid) => {
   renderProducts(grid, list);
 });
 
-// каталог: все товары
+// ===== Поиск, фильтры и сортировка каталога =====
 const catalogGrid = document.querySelector('#catalog-grid');
+
+// состояние каталога: всё, что выбрал пользователь
+const catalogState = {
+  query: '',
+  category: 'all',
+  maxPrice: 0,
+  wifi: false,
+  ble: false,
+  inStock: false,
+  onlyFavs: false,
+  sort: 'default',
+};
+
+const SORTERS = {
+  'price-asc': (a, b) => a.price - b.price,
+  'price-desc': (a, b) => b.price - a.price,
+  'title-asc': (a, b) => a.title.localeCompare(b.title, 'ru'),
+  'rating-desc': (a, b) => b.rating - a.rating,
+};
+
+// фильтрация: товар остаётся, если подходит под все условия
+function filterProducts(list, state) {
+  const query = state.query.trim().toLowerCase();
+  const favIds = loadFavs().map((fav) => fav.id);
+  return list.filter((item) => {
+    if (query && !item.title.toLowerCase().includes(query)) return false;
+    if (state.category !== 'all' && item.category !== state.category) return false;
+    if (state.maxPrice && item.price > state.maxPrice) return false;
+    if (state.wifi && !item.tags.includes('wifi')) return false;
+    if (state.ble && !item.tags.includes('ble')) return false;
+    if (state.inStock && !item.isAvailable) return false;
+    if (state.onlyFavs && !favIds.includes(item.slug)) return false;
+    return true;
+  });
+}
+
+// сортировка копии массива — исходный порядок products не меняется
+function sortProducts(list, sort) {
+  const sorter = SORTERS[sort];
+  return sorter ? [...list].sort(sorter) : [...list];
+}
+
 if (catalogGrid) {
-  renderProducts(catalogGrid, products);
+  const filtersForm = document.querySelector('#catalog-filters');
+  const searchInput = document.querySelector('#catalog-search');
+  const sortSelect = document.querySelector('#catalog-sort');
+  const favButton = document.querySelector('.catalog__fav-filter');
+  const countElement = document.querySelector('#catalog-count');
+  const titleElement = document.querySelector('#catalog-title');
+  const emptyBlock = document.querySelector('#catalog-empty');
+  const emptyText = document.querySelector('#catalog-empty-text');
+
+  // поля формы -> состояние
+  function readFilters() {
+    const data = new FormData(filtersForm);
+    catalogState.category = data.get('category') || 'all';
+    catalogState.maxPrice = Number(data.get('price')) || 0;
+    catalogState.wifi = data.has('wifi');
+    catalogState.ble = data.has('ble');
+    catalogState.inStock = data.has('inStock');
+  }
+
+  // состояние -> поля формы (при открытии ссылки вида catalog.html?category=mcu)
+  function writeFilters() {
+    filtersForm.elements.category.value = catalogState.category;
+    searchInput.value = catalogState.query;
+    sortSelect.value = catalogState.sort;
+  }
+
+  // адрес страницы отражает выбор: ссылку на результат можно отправить другу
+  function updateUrl() {
+    const params = new URLSearchParams();
+    if (catalogState.query) params.set('q', catalogState.query);
+    if (catalogState.category !== 'all') params.set('category', catalogState.category);
+    if (catalogState.sort !== 'default') params.set('sort', catalogState.sort);
+    const query = params.toString();
+    history.replaceState(null, '', query ? `?${query}` : window.location.pathname);
+  }
+
+  function renderCatalog() {
+    const list = sortProducts(filterProducts(products, catalogState), catalogState.sort);
+    renderProducts(catalogGrid, list);
+
+    countElement.textContent = `Найдено: ${list.length} ${plural(list.length, ['товар', 'товара', 'товаров'])}`;
+    titleElement.textContent = catalogState.category === 'all' ? 'Все товары' : CATEGORIES[catalogState.category];
+
+    // пустое состояние с пояснением, что именно не нашлось
+    emptyBlock.hidden = list.length > 0;
+    if (list.length === 0) {
+      if (catalogState.onlyFavs && loadFavs().length === 0) {
+        emptyText.textContent = 'В избранном пока пусто. Нажмите на сердечко у товара, чтобы сохранить его.';
+      } else if (catalogState.query) {
+        emptyText.textContent = `По запросу «${catalogState.query}» с выбранными фильтрами ничего нет. Попробуйте другое слово или сбросьте фильтры.`;
+      } else {
+        emptyText.textContent = 'Под выбранные фильтры не подошёл ни один товар. Попробуйте ослабить условия.';
+      }
+    }
+    favButton.setAttribute('aria-pressed', String(catalogState.onlyFavs));
+    updateUrl();
+  }
+
+  function resetCatalog() {
+    filtersForm.reset();
+    Object.assign(catalogState, { query: '', category: 'all', maxPrice: 0, wifi: false, ble: false, inStock: false, onlyFavs: false, sort: 'default' });
+    writeFilters();
+    renderCatalog();
+  }
+
+  // поиск — событие input: список обновляется при каждом символе
+  searchInput.addEventListener('input', () => {
+    catalogState.query = searchInput.value;
+    renderCatalog();
+  });
+
+  // фильтры — событие change на всей форме (делегирование)
+  filtersForm.addEventListener('change', () => {
+    readFilters();
+    renderCatalog();
+  });
+
+  // кнопка «Сбросить фильтры» — обычный reset формы + сброс состояния
+  filtersForm.addEventListener('reset', (event) => {
+    event.preventDefault();
+    resetCatalog();
+  });
+  filtersForm.addEventListener('submit', (event) => event.preventDefault());
+
+  // сортировка — событие change
+  sortSelect.addEventListener('change', () => {
+    catalogState.sort = sortSelect.value;
+    renderCatalog();
+  });
+
+  favButton.addEventListener('click', () => {
+    catalogState.onlyFavs = !catalogState.onlyFavs;
+    renderCatalog();
+  });
+
+  // избранное изменилось — пересобираем список, если включён фильтр
+  document.addEventListener('favorites:change', () => {
+    if (catalogState.onlyFavs) renderCatalog();
+  });
+
+  // действия в пустом состоянии
+  document.querySelector('#catalog-empty-reset').addEventListener('click', () => {
+    resetCatalog();
+    searchInput.focus();
+  });
+  document.querySelector('#catalog-empty-chips').addEventListener('click', (event) => {
+    const chip = event.target.closest('[data-query]');
+    if (!chip) return;
+    resetCatalog();
+    catalogState.query = chip.dataset.query;
+    writeFilters();
+    renderCatalog();
+  });
+
+  // начальное состояние из адреса: ?q=…&category=…&sort=…
+  const params = new URLSearchParams(window.location.search);
+  if (CATEGORIES[params.get('category')]) catalogState.category = params.get('category');
+  if (SORTERS[params.get('sort')]) catalogState.sort = params.get('sort');
+  catalogState.query = params.get('q') || '';
+  if (window.location.hash === '#favorites') catalogState.onlyFavs = true;
+  writeFilters();
+  renderCatalog();
 }

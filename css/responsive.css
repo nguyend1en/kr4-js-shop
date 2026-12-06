@@ -673,6 +673,14 @@
   }
 }
 
+/* поиск и сортировка в одну строку с 600px */
+@media (min-width: 600px) {
+  .catalog__search {
+    grid-template-columns: minmax(0, 1fr) auto 220px;
+    align-items: center;
+  }
+}
+
 /* ===== Меньше движения ===== */
 @media (prefers-reduced-motion: reduce) {
   html {

@@ -77,7 +77,7 @@
     <div class="catalog-layout">
       <aside class="catalog-filters" aria-labelledby="filters-title">
         <h2 class="catalog-filters__title" id="filters-title">Фильтры</h2>
-        <form class="catalog-filters__form" action="#" method="get">
+        <form class="catalog-filters__form" id="catalog-filters" action="#" method="get">
           <fieldset class="catalog-filters__group">
             <legend class="catalog-filters__legend">Категория</legend>
             <label class="catalog-filters__option"><input class="catalog-filters__radio" type="radio" name="category" value="all" checked> Все товары</label>
@@ -93,26 +93,53 @@
             <label class="catalog-filters__option"><input class="catalog-filters__radio" type="radio" name="price" value="5000"> до 5 000 ₽</label>
           </fieldset>
           <fieldset class="catalog-filters__group">
-            <legend class="catalog-filters__legend">Связь</legend>
+            <legend class="catalog-filters__legend">Связь и наличие</legend>
             <label class="catalog-filters__option"><input class="catalog-filters__checkbox" type="checkbox" name="wifi"> Wi‑Fi</label>
             <label class="catalog-filters__option"><input class="catalog-filters__checkbox" type="checkbox" name="ble"> Bluetooth</label>
-            <label class="catalog-filters__option"><input class="catalog-filters__checkbox" type="checkbox" name="in-stock" checked> Только в наличии</label>
+            <label class="catalog-filters__option"><input class="catalog-filters__checkbox" type="checkbox" name="inStock"> Только в наличии</label>
           </fieldset>
-          <button class="button button--primary" type="submit" disabled aria-describedby="filters-note">Применить</button>
-          <p class="catalog-filters__note" id="filters-note">Фильтры представлены статической разметкой и заработают в КР №4.</p>
+          <button class="button button--secondary catalog-filters__reset" type="reset">Сбросить фильтры</button>
+          <p class="catalog-filters__note">Список обновляется сразу — кнопка «Применить» не нужна.</p>
         </form>
       </aside>
 
       <section class="catalog" aria-labelledby="catalog-title">
+        <div class="catalog__search">
+          <label class="visually-hidden" for="catalog-search">Поиск по названию товара</label>
+          <input class="order-form__input catalog__search-input" id="catalog-search" type="search" placeholder="Поиск: ESP32, Raspberry, датчик…" autocomplete="off">
+          <label class="catalog__sort-label" for="catalog-sort">Сортировка</label>
+          <select class="order-form__select catalog__sort" id="catalog-sort">
+            <option value="default">По умолчанию</option>
+            <option value="price-asc">Сначала дешевле</option>
+            <option value="price-desc">Сначала дороже</option>
+            <option value="title-asc">По названию А–Я</option>
+            <option value="rating-desc">По рейтингу</option>
+          </select>
+        </div>
         <div class="catalog__toolbar">
           <h2 class="catalog__title" id="catalog-title">Все товары</h2>
-          <p class="catalog__count" aria-live="polite">Найдено: 8 товаров</p>
+          <p class="catalog__count" id="catalog-count" aria-live="polite">Найдено: 8 товаров</p>
           <button class="catalog__fav-filter" type="button" aria-pressed="false" aria-controls="catalog-grid">
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><use href="#icon-heart"></use></svg>
             Только избранное <span class="catalog__fav-count fav-count">0</span>
           </button>
         </div>
-        <p class="catalog__empty" hidden>В избранном пока пусто. Нажмите на сердечко у товара, чтобы сохранить его.</p>
+        <!-- пустое состояние: показывается, когда ничего не найдено -->
+        <div class="catalog-empty" id="catalog-empty" hidden>
+          <p class="catalog-empty__icon" aria-hidden="true">∅</p>
+          <h3 class="catalog-empty__title">Ничего не найдено</h3>
+          <p class="catalog-empty__text" id="catalog-empty-text">Попробуйте изменить запрос или сбросить фильтры.</p>
+          <div class="catalog-empty__actions">
+            <button class="button button--primary" id="catalog-empty-reset" type="button">Сбросить фильтры</button>
+          </div>
+          <p class="catalog-empty__hint">Часто ищут:</p>
+          <ul class="catalog-empty__chips" id="catalog-empty-chips">
+            <li><button class="catalog-empty__chip" type="button" data-query="ESP32">ESP32</button></li>
+            <li><button class="catalog-empty__chip" type="button" data-query="Raspberry">Raspberry</button></li>
+            <li><button class="catalog-empty__chip" type="button" data-query="Датчик">Датчик</button></li>
+            <li><button class="catalog-empty__chip" type="button" data-query="Arduino">Arduino</button></li>
+          </ul>
+        </div>
         <div class="products-grid" id="catalog-grid">
           <!-- карточки создаёт js/catalog.js из массива products -->
         </div>
@@ -151,9 +178,9 @@
       <nav class="site-footer__col" aria-labelledby="footer-catalog-title">
         <h2 class="site-footer__title" id="footer-catalog-title">Каталог</h2>
         <ul class="site-footer__list">
-          <li><a class="site-footer__link" href="catalog.html">Микроконтроллеры</a></li>
-          <li><a class="site-footer__link" href="catalog.html">Raspberry Pi</a></li>
-          <li><a class="site-footer__link" href="catalog.html">Датчики и дисплеи</a></li>
+          <li><a class="site-footer__link" href="catalog.html?category=mcu">Микроконтроллеры</a></li>
+          <li><a class="site-footer__link" href="catalog.html?category=sbc">Raspberry Pi</a></li>
+          <li><a class="site-footer__link" href="catalog.html?category=sensors">Датчики и дисплеи</a></li>
           <li><a class="site-footer__link" href="index.html#kits">Готовые наборы</a></li>
         </ul>
       </nav>

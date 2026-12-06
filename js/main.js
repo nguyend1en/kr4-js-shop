@@ -1125,25 +1125,8 @@ function saveFavs(favs) {
     // хранилище недоступно — избранное работает до перезагрузки страницы
   }
   updateFavs();
-}
-
-const favFilter = document.querySelector('.catalog__fav-filter');
-const catalogCount = document.querySelector('.catalog__count');
-const catalogEmpty = document.querySelector('.catalog__empty');
-
-// показывает в каталоге все товары или только избранные
-function applyFavFilter() {
-  if (!favFilter) return;
-  const onlyFavs = favFilter.getAttribute('aria-pressed') === 'true';
-  const ids = loadFavs().map((item) => item.id);
-  let visible = 0;
-  document.querySelectorAll('#catalog-grid .product-card').forEach((card) => {
-    const show = !onlyFavs || ids.includes(card.dataset.id);
-    card.hidden = !show;
-    if (show) visible += 1;
-  });
-  if (catalogCount) catalogCount.textContent = `Найдено: ${visible} ${plural(visible, ['товар', 'товара', 'товаров'])}`;
-  if (catalogEmpty) catalogEmpty.hidden = !(onlyFavs && visible === 0);
+  // сообщаем каталогу, что избранное изменилось (фильтр «Только избранное»)
+  document.dispatchEvent(new CustomEvent('favorites:change'));
 }
 
 // список избранного в личном кабинете (элементы создаются через createElement)
@@ -1206,7 +1189,6 @@ function updateFavs() {
   document.querySelectorAll('.fav-count').forEach((count) => {
     count.textContent = favs.length;
   });
-  applyFavFilter();
   renderFavList();
 }
 
@@ -1225,16 +1207,6 @@ document.addEventListener('click', (event) => {
     notify(`«${name}» добавлен в избранное.`, { type: 'info', title: 'Избранное' });
   }
 });
-
-if (favFilter) {
-  favFilter.addEventListener('click', () => {
-    const pressed = favFilter.getAttribute('aria-pressed') === 'true';
-    favFilter.setAttribute('aria-pressed', String(!pressed));
-    applyFavFilter();
-  });
-  // ссылка catalog.html#favorites сразу включает фильтр
-  if (window.location.hash === '#favorites') favFilter.setAttribute('aria-pressed', 'true');
-}
 
 updateFavs();
 
