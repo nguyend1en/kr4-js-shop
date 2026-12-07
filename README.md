@@ -103,7 +103,7 @@ kr4-js-shop/
 
 - `js/data.js` — объект `product` (string, number, boolean), подключён раньше `main.js`, оба с `defer`;
 - в `js/main.js` — `formatPrice`, `calculateDiscount`, `calculateFinalPrice`, `getProductStatus`, `createProductSummary`;
-- результаты выводятся в консоль (F12 → Console) и в блок «Проверка JavaScript» внизу `catalog.html` через `textContent`: 890 ₽, скидка 10% — 89 ₽, итог 801 ₽.
+- результаты выводятся в консоль (F12 → Console на любой странице): объект товара, цена 890 ₽, скидка 10% — 89 ₽, итог 801 ₽, статус.
 
 ---
 
